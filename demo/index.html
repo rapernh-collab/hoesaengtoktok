@@ -684,6 +684,12 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
     }
+    .auth-gate { display: none; text-align: center; background: rgba(255, 253, 249, 0.94); border: 2px solid #fbcfe8; border-radius: 26px; padding: 30px 20px; margin: 14px 0 18px; box-shadow: 0 14px 36px rgba(225, 29, 116, 0.10); }
+    .auth-gate h2 { margin: 8px 0 6px; font-size: 1.24rem; color: #2d1e3e; }
+    .auth-gate p { margin: 0 0 16px; font-size: 0.92rem; color: #6b5a78; line-height: 1.55; }
+    .auth-gate .gate-btn { width: 100%; max-width: 300px; padding: 14px 20px; border: 0; border-radius: 999px; background: linear-gradient(135deg, #e11d74, #7c3aed); color: #fff; font-size: 1rem; font-weight: 800; cursor: pointer; font-family: inherit; box-shadow: 0 8px 20px rgba(225, 29, 116, 0.25); }
+    body.is-locked .panel { display: none !important; }
+    body.is-locked #auth-gate { display: block; }
   </style>
 </head>
 <body id="top">
@@ -738,6 +744,14 @@
       <button type="button" class="tab" data-tab="ktalk" role="tab" aria-selected="false" aria-controls="panel-ktalk"><span class="tab-ico">💬</span><span class="tab-label">카톡 말투</span></button>
       <button type="button" class="tab" data-tab="home" role="tab" aria-selected="false" aria-controls="panel-home"><span class="tab-ico">🏠</span><span class="tab-label">집순이·밖순이</span></button>
       <button type="button" class="tab tab-wide" data-tab="lotto" role="tab" aria-selected="false" aria-controls="panel-lotto"><span class="tab-ico">🎱</span><span class="tab-label">🎱 이번주 로또번호 생성기</span></button>
+    </div>
+
+    <!-- 비로그인 시 잠금 안내 카드 -->
+    <div class="auth-gate" id="auth-gate">
+      <div style="font-size:2.4rem;">🔐🍑</div>
+      <h2>3초 간단 로그인하고 10가지 전부 열기!</h2>
+      <p><strong>아이디·비밀번호</strong>만 간단히 만들면<br>상위 몇 % · 퍼스널컬러 · 이달의 운세 · MBTI 24문항 · MZ력 · 로또까지<br><strong>10개 무료 테스트 &amp; 내 진단 기록</strong>이 바로 열려요!</p>
+      <button type="button" class="gate-btn" id="btn-gate-login">간단 로그인 / 가입하고 시작하기</button>
     </div>
 
     <!-- 탭 1: 대한민국 현실 백분위 & 종합 매력 리포트 -->
@@ -4338,14 +4352,32 @@
         } else {
           aCard.style.display = 'none';
         }
+        document.body.classList.remove('is-locked');
       } else {
         label.textContent = '';
         openBtn.style.display = 'inline-block';
         outBtn.style.display = 'none';
         hCard.style.display = 'none';
         aCard.style.display = 'none';
+        document.body.classList.add('is-locked');
       }
     }
+
+    const gateBtn = $('btn-gate-login');
+    if (gateBtn) {
+      gateBtn.addEventListener('click', () => {
+        $('auth-err').textContent = '';
+        $('auth-modal').classList.add('open');
+      });
+    }
+    document.querySelectorAll('.tabs .tab').forEach(tb => {
+      tb.addEventListener('click', () => {
+        if (document.body.classList.contains('is-locked')) {
+          $('auth-err').textContent = '';
+          $('auth-modal').classList.add('open');
+        }
+      });
+    });
 
     $('btn-open-auth').addEventListener('click', () => {
       $('auth-err').textContent = '';
