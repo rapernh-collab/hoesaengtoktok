@@ -24,7 +24,11 @@
      ※ 배포: 이 파일을 수정해 GitHub(rapernh-collab/hoesaengtoktok)에 git push 하면
         GitHub Pages https://rapernh-collab.github.io/hoesaengtoktok/ 에 1~2분 안에 자동 반영됩니다.
      ===================================================================== */
-  var YOUTUBE_VIDEOS = [];
+  var YOUTUBE_VIDEOS = [
+    { id: 'IKDVs1FuCIE', ep: 'EP.01', title: '개인회생 36개월 vs 60개월, 뭐가 가를까?', summary: '청산가치 보장 원칙이 변제기간을 3년으로 할지 5년으로 할지 가르는 이유를 40초로 정리합니다.', tag: '변제기간' },
+    { id: 'if7h61CL8p0', ep: 'EP.02', title: '개인회생 전 퇴직금·IRP, 해지하면 왜 위험할까?', summary: '퇴직연금은 법으로 압류가 금지된 재산입니다. 해지·출금 전에 꼭 확인할 점을 짚어 드립니다.', tag: '압류금지' },
+    { id: 'gBYJ3Ce2ygo', ep: 'EP.03', title: '개인회생 변제율 20~30% 착시 1분 정리', summary: '똑같이 갚아도 빚이 크면 변제율이 낮게 보이는 이유, 분모(총 채무) 착시를 정리합니다.', tag: '통계 읽기' }
+  ];
 
   /* 영상 업로드 전에 자리를 잡아 두는 예정 카드 3개 */
   var PLANNED_SHORTS = [
