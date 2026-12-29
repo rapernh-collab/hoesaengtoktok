@@ -422,7 +422,12 @@
     .admin-title h2 { margin: 0; font-size: 1.08rem; font-weight: 900; color: var(--ink); }
     .admin-badge { font-size: 10px; font-weight: 900; letter-spacing: 0.06em; padding: 4px 9px; border-radius: 999px; background: linear-gradient(120deg, #7c3aed, #e11d74); color: #fff; }
     .admin-btns { display: flex; gap: 6px; flex-wrap: wrap; }
-    .admin-desc { margin: 6px 0 12px; font-size: 11.5px; color: var(--muted); line-height: 1.6; font-weight: 600; }
+    .admin-desc { margin: 6px 0 8px; font-size: 11.5px; color: var(--muted); line-height: 1.6; font-weight: 600; }
+    .db-status {
+      display: inline-flex; align-items: center; gap: 4px; margin: 0 0 10px; padding: 5px 11px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 800; background: #e8f9f1; color: #047857; border: 1.5px solid #a7f3d0;
+    }
+    .db-status.offline { background: #fff7e0; color: #a16207; border-color: #fde68a; }
     .admin-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 10px 0 14px; }
     .astat { border-radius: 18px; padding: 12px 4px 10px; text-align: center; border: 1.5px solid #fff; box-shadow: 0 10px 20px -16px rgba(140, 90, 130, 0.55); min-width: 0; }
     .astat strong { display: block; font-size: 1.5rem; font-weight: 900; letter-spacing: -0.03em; line-height: 1.15; color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -1360,7 +1365,7 @@
     <section class="card" id="history-card" style="display:none;">
       <div class="hist-head">
         <h2>🗂️ 내 진단 기록</h2>
-        <span class="hist-tag">내 기기 저장</span>
+        <span class="hist-tag">실시간 저장</span>
       </div>
       <div id="hist-list" style="margin-top:8px;"></div>
     </section>
@@ -1377,7 +1382,8 @@
           <button type="button" class="mini-btn" id="btn-export-users-csv">👥 회원 매칭 CSV</button>
         </div>
       </div>
-      <p class="admin-desc">※ 현재 시제품(로컬 저장) 기준 통계입니다. 실제 공개 운영 시 GA4 + 서버 DB로 연동하면 전체 사용자 집계가 보입니다.</p>
+      <p class="admin-desc" id="admin-desc">※ Supabase 실시간 DB 기준 통계입니다. 회원·진단·문의·방문이 모든 기기에서 실시간으로 반영됩니다.</p>
+      <div class="db-status offline" id="admin-db-status">🟡 로컬 임시 모드</div>
 
       <div class="admin-stats">
         <div class="astat"><strong id="st-today">0</strong><span>오늘 방문</span></div>
@@ -1484,7 +1490,7 @@
   <div class="modal-bg" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
     <div class="modal">
       <h2 id="auth-title">간편 회원 로그인 / 가입 🍓</h2>
-      <p class="lead">아이디·비밀번호만 만들면 내 진단 기록과 프로필이 기기에 저장돼요. (서버 전송 0 · 비밀번호 암호화 해시 저장)</p>
+      <p class="lead">아이디·비밀번호만 만들면 내 진단 기록과 프로필이 실시간으로 저장되고, 다른 폰·PC에서도 같은 계정으로 로그인할 수 있어요. (비밀번호는 SHA-256 해시로만 저장)</p>
       <div class="modal-tabs">
         <button type="button" class="modal-tab active" data-mode="login">로그인</button>
         <button type="button" class="modal-tab" data-mode="signup">회원가입</button>
@@ -4075,6 +4081,120 @@
     const AI_KEY = 'myrank_ai_v1';
     let authMode = 'login';
 
+    /* ========== Supabase 실시간 무료 DB (공개 publishable 키만 사용 · service_role 키는 절대 넣지 않아요!) ========== */
+    const SUPABASE_URL = 'https://xdyxihpcstaxxqwozpys.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_8S_vw0GDdfXn2XWrb0J_6Q_CN9n9Vns';
+    let sbOnline = null;      // null: 확인 전 · true: 실시간 DB 연결됨 · false: 로컬 임시 모드
+    let sbLiveTotal = null;   // Supabase 실시간 진단 건수
+    let sbAdminData = null;   // 관리자 대시보드 최신 DB 스냅샷
+    let sbInitPromise = null;
+    let adminRenderToken = 0;
+
+    // 경량 REST fetch 헬퍼 (외부 CDN 없이 fetch만으로 동작 · 실패해도 절대 throw 하지 않음)
+    async function sbFetch(path, opts) {
+      const o = Object.assign({}, opts || {});
+      o.headers = Object.assign({
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=representation'
+      }, o.headers || {});
+      if (!o.method) o.method = 'GET';
+      let timer = null;
+      if (window.AbortController) {
+        const ctrl = new AbortController();
+        o.signal = ctrl.signal;
+        timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 7000);
+      }
+      try {
+        const res = await fetch(SUPABASE_URL + '/rest/v1/' + path, o);
+        const text = await res.text();
+        let data = null;
+        if (text) { try { data = JSON.parse(text); } catch (e) { data = text; } }
+        let count = null;
+        const range = res.headers.get('content-range') || '';
+        const m = range.match(/\/(\d+)\s*$/);
+        if (m) count = Number(m[1]);
+        return { ok: res.ok, status: res.status, data: data, count: count };
+      } catch (e) {
+        return { ok: false, status: 0, data: null, count: null, error: String((e && e.message) || e) };
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+    function sbCount(r) {
+      if (!r) return 0;
+      if (r.count != null) return r.count;
+      return Array.isArray(r.data) ? r.data.length : 0;
+    }
+    function sbRowToUser(r) {
+      return {
+        hash: r.pw_hash || '',
+        nick: r.nick || r.id,
+        role: r.role || 'user',
+        profile: (r.profile && typeof r.profile === 'object') ? r.profile : {},
+        history: [],
+        createdAt: r.created_at || new Date().toISOString()
+      };
+    }
+    function fmtDateTime(v) {
+      if (!v) return '';
+      const d = new Date(v);
+      return isNaN(d.getTime()) ? String(v) : d.toLocaleString('ko-KR');
+    }
+    function fmtDate(v) {
+      if (!v) return '';
+      const d = new Date(v);
+      return isNaN(d.getTime()) ? String(v).slice(0, 10) : d.toLocaleDateString('ko-KR');
+    }
+    function setSbOnline(ok) {
+      sbOnline = ok;
+      const el = document.getElementById('admin-db-status');
+      if (el) {
+        el.textContent = ok ? '🟢 Supabase 실시간 DB 연결됨' : '🟡 로컬 임시 모드';
+        el.classList.toggle('offline', !ok);
+      }
+      const desc = document.getElementById('admin-desc');
+      if (desc) desc.textContent = ok
+        ? '※ Supabase 실시간 DB 기준 통계입니다. 회원·진단·문의·방문이 모든 기기에서 실시간으로 반영됩니다.'
+        : '※ Supabase 테이블 연결 전이라 이 기기(localStorage)에만 임시 저장 중입니다. 테이블이 생성되면 자동으로 실시간 DB로 전환됩니다.';
+    }
+    async function refreshLiveCount() {
+      const r = await sbFetch('nn_events?event_type=in.(diag,color)&select=seq&limit=1', { headers: { 'Prefer': 'count=exact' } });
+      if (r.ok) {
+        let c = r.count;
+        if (c == null && Array.isArray(r.data)) c = r.data.length;
+        if (c != null) { sbLiveTotal = c; updateLiveCounter(); }
+      }
+    }
+    function sbInit() {
+      if (sbInitPromise) return sbInitPromise;
+      sbInitPromise = (async () => {
+        // 같은 탭에서 방금 실패했다면(테이블 생성 전) 1분 동안은 조용히 로컬 모드로 동작
+        let retryAt = 0;
+        try { retryAt = Number(sessionStorage.getItem('nn_sb_retry_at') || 0); } catch (e) {}
+        if (retryAt && Date.now() < retryAt) { setSbOnline(false); updateLiveCounter(); return; }
+        const probe = await sbFetch('nn_events?select=seq&limit=1');
+        if (!probe.ok) {
+          setSbOnline(false);
+          sbLiveTotal = null;
+          try { sessionStorage.setItem('nn_sb_retry_at', String(Date.now() + 60 * 1000)); } catch (e) {}
+          if (getSession() === 'admin') renderAdmin();
+          return;
+        }
+        try { sessionStorage.removeItem('nn_sb_retry_at'); } catch (e) {}
+        setSbOnline(true);
+        // 페이지 로드 = 방문 1건 기록 (실패해도 앱에는 영향 없음)
+        sbFetch('nn_events', {
+          method: 'POST', headers: { 'Prefer': 'return=minimal' },
+          body: JSON.stringify({ event_type: 'visit', detail: String(location.pathname || '/').slice(0, 80) })
+        });
+        await refreshLiveCount();
+        if (getSession()) renderAuthUI();
+      })();
+      return sbInitPromise;
+    }
+
     async function sha256(str) {
       if (window.crypto && crypto.subtle) {
         const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
@@ -4109,12 +4229,24 @@
       const s = getStats();
       s[field] = (s[field] || 0) + 1;
       setStats(s);
+      if (sbOnline && sbLiveTotal != null && getSession() !== 'admin') sbLiveTotal += 1;
       updateLiveCounter();
       if (getSession() === 'admin') renderAdmin();
     }
     function updateLiveCounter() {
       const s = getStats();
-      $('live-count').textContent = (s.rankCount || 0) + (s.colorCount || 0) + (s.loveCount || 0) + (s.mbtiTestCount || 0) + (s.mzCount || 0) + (s.spendCount || 0) + (s.drinkCount || 0) + (s.ktalkCount || 0) + (s.homeCount || 0) + (s.lottoCount || 0);
+      const localTotal = (s.rankCount || 0) + (s.colorCount || 0) + (s.loveCount || 0) + (s.mbtiTestCount || 0) + (s.mzCount || 0) + (s.spendCount || 0) + (s.drinkCount || 0) + (s.ktalkCount || 0) + (s.homeCount || 0) + (s.lottoCount || 0);
+      $('live-count').textContent = (sbOnline && sbLiveTotal != null) ? sbLiveTotal : localTotal;
+    }
+    async function loadRemoteHistory(id) {
+      // 다른 기기에서 쌓은 내 진단 기록 불러오기 (nn_history)
+      const hr = await sbFetch('nn_history?member_id=eq.' + encodeURIComponent(id) + '&select=diag_type,summary,created_at&order=created_at.desc&limit=15');
+      if (!hr.ok || !Array.isArray(hr.data)) return;
+      const us = getUsers();
+      if (!us[id]) return;
+      us[id].history = hr.data.map(h => ({ type: h.diag_type, summary: h.summary, at: fmtDate(h.created_at) }));
+      setUsers(us);
+      if (getSession() === id) renderAuthUI();
     }
     // 방문 수 자동 집계 (페이지 로드 1회)
     (function countVisit() {
@@ -4146,22 +4278,141 @@
       if (profilePatch) users[id].profile = Object.assign({}, users[id].profile || {}, profilePatch);
       setUsers(users);
       renderAuthUI();
+      // Supabase 실시간 DB 반영: nn_history INSERT + nn_events(diag|color) INSERT + 프로필 변경 시 nn_members PATCH
+      // (관리자 계정은 실제 회원 통계에 섞이지 않도록 제외 · 실패해도 위 로컬 저장으로 앱은 계속 동작)
+      if (id !== 'admin' && sbOnline) {
+        const evType = (String(type || '').indexOf('퍼스널컬러') >= 0) ? 'color' : 'diag';
+        sbFetch('nn_history', {
+          method: 'POST', headers: { 'Prefer': 'return=minimal' },
+          body: JSON.stringify({ member_id: id, diag_type: String(type || ''), summary: String(summary || '') })
+        });
+        sbFetch('nn_events', {
+          method: 'POST', headers: { 'Prefer': 'return=minimal' },
+          body: JSON.stringify({ event_type: evType, detail: String(type || '') + ' | ' + id })
+        });
+        if (profilePatch) {
+          sbFetch('nn_members?id=eq.' + encodeURIComponent(id), {
+            method: 'PATCH', headers: { 'Prefer': 'return=minimal' },
+            body: JSON.stringify({ profile: users[id].profile || {}, updated_at: new Date().toISOString() })
+          });
+        }
+      }
     }
 
-    function renderAdmin() {
+    function syncMembersToLocalCache(rows) {
+      try {
+        const users = getUsers();
+        (rows || []).forEach(r => {
+          if (!r || !r.id || r.id === 'admin') return;
+          const prev = users[r.id] || {};
+          const base = sbRowToUser(r);
+          users[r.id] = Object.assign({}, prev, base, {
+            hash: r.pw_hash || prev.hash || '',
+            history: (prev.history && prev.history.length) ? prev.history : [],
+            profile: Object.assign({}, prev.profile || {}, base.profile || {})
+          });
+        });
+        setUsers(users);
+      } catch (e) {}
+    }
+    function syncLocalInquiry(id, patch) {
+      // 로컬 임시 저장소도 DB와 맞춰 둠 (오프라인 대비)
+      const inqs = getInquiries();
+      const i = inqs.findIndex(x => x && x.id === id);
+      if (i < 0) return;
+      if (patch === null) inqs.splice(i, 1); else Object.assign(inqs[i], patch);
+      setInquiries(inqs);
+    }
+
+    // 관리자 대시보드: 로컬로 즉시 그리고 → Supabase 실시간 재조회 후 다시 그림
+    async function renderAdmin() {
+      if (getSession() !== 'admin') return;
+      const token = ++adminRenderToken;
+      renderAdminView(sbOnline && sbAdminData ? sbAdminData : null);
+      if (sbOnline === null) await sbInit();
+      if (token !== adminRenderToken) return;
+      if (!sbOnline) { sbAdminData = null; renderAdminView(null); return; }
+
+      const d = new Date(); d.setHours(0, 0, 0, 0);
+      const todayIso = d.toISOString();
+      const cnt = { headers: { 'Prefer': 'count=exact' } };
+      const results = await Promise.all([
+        sbFetch('nn_members?select=*&order=created_at.desc'),
+        sbFetch('nn_inquiries?select=*&order=created_at.desc'),
+        sbFetch('nn_events?event_type=eq.visit&select=seq&limit=1', cnt),
+        sbFetch('nn_events?event_type=eq.visit&created_at=gte.' + encodeURIComponent(todayIso) + '&select=seq&limit=1', cnt),
+        sbFetch('nn_events?event_type=eq.diag&select=seq&limit=1', cnt),
+        sbFetch('nn_events?event_type=eq.color&select=seq&limit=1', cnt),
+        sbFetch('nn_history?select=member_id,diag_type,summary,created_at&order=created_at.desc&limit=2000')
+      ]);
+      if (token !== adminRenderToken) return;
+      const mRes = results[0], iRes = results[1], allVisitRes = results[2], todayVisitRes = results[3], diagRes = results[4], colorRes = results[5], hRes = results[6];
+      if (!mRes.ok || !iRes.ok || !allVisitRes.ok || !todayVisitRes.ok || !diagRes.ok || !colorRes.ok) {
+        setSbOnline(false); sbAdminData = null; renderAdminView(null); return;
+      }
+      const rows = Array.isArray(mRes.data) ? mRes.data : [];
+      const hRows = Array.isArray(hRes.data) ? hRes.data : [];
+      const hBy = {};
+      hRows.forEach(h => {
+        if (!h || !h.member_id) return;
+        const e = hBy[h.member_id] || (hBy[h.member_id] = { count: 0, latest: null });
+        e.count += 1;
+        if (!e.latest) e.latest = h;
+      });
+      const members = rows.filter(r => r && r.id && r.id !== 'admin').map(r => {
+        const u = sbRowToUser(r);
+        u.id = r.id;
+        const h = hBy[r.id];
+        u.historyCount = h ? h.count : 0;
+        u.history = h ? [{ type: h.latest.diag_type, summary: h.latest.summary, at: fmtDate(h.latest.created_at) }] : [];
+        return u;
+      });
+      const inqs = (Array.isArray(iRes.data) ? iRes.data : []).map(r => ({
+        id: r.id, name: r.name, contact: r.contact, msg: r.message, done: !!r.done, at: fmtDateTime(r.created_at)
+      }));
+      sbAdminData = {
+        online: true,
+        today: sbCount(todayVisitRes),
+        total: sbCount(allVisitRes),
+        usersCount: members.length,
+        rank: sbCount(diagRes),
+        color: sbCount(colorRes),
+        pending: inqs.filter(x => !x.done).length,
+        inquiries: inqs,
+        members: members
+      };
+      syncMembersToLocalCache(rows);
+      setSbOnline(true);
+      renderAdminView(sbAdminData);
+    }
+
+    function renderAdminView(data) {
       const s = getStats();
       const tk = todayKey();
-      const users = getUsers();
-      const userEntries = Object.entries(users);
-      const inqs = getInquiries();
-      const pending = inqs.filter(x => !x.done).length;
+      let today, total, usersCount, rank, color, pending, inqs, members;
+      if (data && data.online) {
+        today = data.today; total = data.total; usersCount = data.usersCount; rank = data.rank; color = data.color; pending = data.pending;
+        inqs = data.inquiries || [];
+        members = data.members || [];
+      } else {
+        const localUsers = Object.entries(getUsers());
+        const localMembers = localUsers.filter(([k]) => k !== 'admin');
+        today = (s.daily || {})[tk] || 0;
+        total = s.totalVisits || 0;
+        usersCount = localMembers.length;
+        rank = s.rankCount || 0;
+        color = s.colorCount || 0;
+        inqs = getInquiries().map((it, i) => ({ id: it.id || ('local_' + i), idx: i, name: it.name, contact: it.contact, msg: it.msg, done: !!it.done, at: it.at }));
+        pending = inqs.filter(x => !x.done).length;
+        members = localUsers.map(([id, u]) => Object.assign({ id: id, historyCount: (u.history || []).length }, u));
+      }
 
-      $('st-today').textContent = (s.daily || {})[tk] || 0;
-      $('st-total').textContent = s.totalVisits || 0;
-      $('st-users').textContent = userEntries.filter(([k]) => k !== 'admin').length;
-      $('st-rank').textContent = s.rankCount || 0;
-      $('st-color').textContent = s.colorCount || 0;
-      $('st-inq').textContent = pending;
+      $('st-today').textContent = today || 0;
+      $('st-total').textContent = total || 0;
+      $('st-users').textContent = usersCount || 0;
+      $('st-rank').textContent = rank || 0;
+      $('st-color').textContent = color || 0;
+      $('st-inq').textContent = pending || 0;
 
       $('admin-inq-list').innerHTML = inqs.length
         ? inqs.map((it, idx) =>
@@ -4169,35 +4420,63 @@
           '<div class="inq-top"><strong>' + esc(it.name) + ' (' + esc(it.contact) + ')</strong><span class="inq-time">' + esc(it.at) + '</span></div>' +
           '<div class="inq-msg">' + esc(it.msg) + '</div>' +
           '<div class="inq-btns">' +
-          '<button type="button" class="mini-btn ok" data-act="toggle" data-idx="' + idx + '">' + (it.done ? '미처리로 되돌리기' : '처리완료') + '</button>' +
-          '<button type="button" class="mini-btn del" data-act="del" data-idx="' + idx + '">삭제</button>' +
+          '<button type="button" class="mini-btn ok" data-act="toggle" data-id="' + esc(it.id) + '" data-idx="' + (it.idx != null ? it.idx : idx) + '">' + (it.done ? '미처리로 되돌리기' : '처리완료') + '</button>' +
+          '<button type="button" class="mini-btn del" data-act="del" data-id="' + esc(it.id) + '" data-idx="' + (it.idx != null ? it.idx : idx) + '">삭제</button>' +
           '</div></div>').join('')
         : '<p style="font-size:12.5px; color:#6b5a78; margin:4px 0; font-weight:600;">아직 접수된 문의가 없어요.</p>';
 
-      $('admin-user-list').innerHTML = userEntries.length
-        ? userEntries.map(([id, u]) => {
-          const p = u.profile || {};
+      $('admin-user-list').innerHTML = members.length
+        ? members.map(m => {
+          const p = m.profile || {};
           const badges = [];
-          if (p.region) badges.push('<span class="ub ub-region">📍 ' + esc(p.region) + '</span>');
+          const region = p.region || p.regionLabel;
+          if (region) badges.push('<span class="ub ub-region">📍 ' + esc(region) + '</span>');
           if (p.mbti && p.mbti !== '모름') badges.push('<span class="ub ub-mbti">🧠 ' + esc(p.mbti) + '</span>');
           if (p.matchingOptIn) badges.push('<span class="ub ub-match">💘 매칭희망</span>');
-          return '<div class="hist-item user-item"><span><strong>' + esc(id) + '</strong> (' + esc(u.nick || id) + (u.role === 'admin' ? ' · 관리자' : '') + ')' +
+          return '<div class="hist-item user-item"><span><strong>' + esc(m.id) + '</strong> (' + esc(m.nick || m.id) + (m.role === 'admin' ? ' · 관리자' : '') + ')' +
             (badges.length ? '<span class="ub-row">' + badges.join('') + '</span>' : '') +
-            '</span><span>' + ((u.history || []).length) + '건</span></div>';
+            '</span><span>' + (m.historyCount != null ? m.historyCount : ((m.history || []).length)) + '건</span></div>';
         }).join('')
         : '<p style="font-size:12.5px; color:#6b5a78;">회원이 없습니다.</p>';
     }
 
-    $('admin-inq-list').addEventListener('click', e => {
+    $('admin-inq-list').addEventListener('click', async e => {
       const btn = e.target.closest('button[data-act]');
       if (!btn) return;
+      const act = btn.dataset.act;
+      const id = btn.dataset.id;
+      if (sbOnline && sbAdminData && sbAdminData.online) {
+        // 실시간 DB: nn_inquiries PATCH(처리 토글) / DELETE(삭제)
+        const inqs = sbAdminData.inquiries || [];
+        const it = inqs.find(x => x.id === id);
+        if (!it) return;
+        if (act === 'toggle') {
+          const next = !it.done;
+          const r = await sbFetch('nn_inquiries?id=eq.' + encodeURIComponent(id), {
+            method: 'PATCH', headers: { 'Prefer': 'return=minimal' }, body: JSON.stringify({ done: next })
+          });
+          if (!r.ok) { toast('문의 처리 변경에 실패했어요. 다시 시도해 주세요.'); return; }
+          it.done = next;
+          sbAdminData.pending = inqs.filter(x => !x.done).length;
+          syncLocalInquiry(id, { done: next });
+        } else if (act === 'del') {
+          const r = await sbFetch('nn_inquiries?id=eq.' + encodeURIComponent(id), { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } });
+          if (!r.ok) { toast('문의 삭제에 실패했어요. 다시 시도해 주세요.'); return; }
+          sbAdminData.inquiries = inqs.filter(x => x.id !== id);
+          sbAdminData.pending = sbAdminData.inquiries.filter(x => !x.done).length;
+          syncLocalInquiry(id, null);
+        }
+        renderAdminView(sbAdminData);
+        return;
+      }
+      // 로컬 임시 모드
       const idx = Number(btn.dataset.idx);
       const inqs = getInquiries();
       if (!inqs[idx]) return;
-      if (btn.dataset.act === 'toggle') inqs[idx].done = !inqs[idx].done;
-      if (btn.dataset.act === 'del') inqs.splice(idx, 1);
+      if (act === 'toggle') inqs[idx].done = !inqs[idx].done;
+      if (act === 'del') inqs.splice(idx, 1);
       setInquiries(inqs);
-      renderAdmin();
+      renderAdminView(null);
     });
 
     function fillSettingsInputs() {
@@ -4289,7 +4568,10 @@
 
     $('btn-export-csv').addEventListener('click', () => {
       const rows = [['유형', '이름', '연락처', '내용', '상태', '시각']];
-      getInquiries().forEach(x => rows.push(['문의', x.name, x.contact, x.msg.replace(/\n/g, ' '), x.done ? '완료' : '미처리', x.at]));
+      const src = (sbOnline && sbAdminData && sbAdminData.online)
+        ? sbAdminData.inquiries
+        : getInquiries().map(it => ({ name: it.name, contact: it.contact, msg: it.msg, done: it.done, at: it.at }));
+      src.forEach(x => rows.push(['문의', x.name, x.contact, String(x.msg || '').replace(/\n/g, ' '), x.done ? '완료' : '미처리', x.at]));
       downloadCsv(rows, 'neodonado-inquiries-' + todayKey() + '.csv');
       toast('문의 목록 CSV를 내보냈어요!');
     });
@@ -4297,7 +4579,11 @@
     $('btn-export-users-csv').addEventListener('click', () => {
       const head = ['아이디', '닉네임', '권한', '가입일', '성별', '연령대', '생년월일', '양력음력', '띠', '별자리', '지역', '키(cm)', '세전연봉(만원)', '총자산(만원)', '총부채(만원)', '주거', '월저축(만원)', '직업', '학력', '경력', '옷스타일', '연애경험', '매력키워드', '관리레벨', 'MBTI', '혈액형', '게임', '주량', '흡연', '취미', '매칭희망', '희망조건', '종합상위%', '칭호', '퍼스널컬러', '최근진단'];
       const rows = [head];
-      Object.entries(getUsers()).forEach(([id, u]) => {
+      const memberList = (sbOnline && sbAdminData && sbAdminData.online)
+        ? sbAdminData.members
+        : Object.entries(getUsers()).map(([id, u]) => Object.assign({ id: id }, u));
+      memberList.forEach(u => {
+        const id = u.id;
         const p = u.profile || {};
         rows.push([id, u.nick || id, u.role === 'admin' ? '관리자' : '회원', (u.createdAt || '').slice(0, 10),
           p.gender || '', p.ageLabel || '', p.birth || '', p.calendar || '', p.zodiac || '', p.constellation || '', p.regionLabel || p.region || '', p.height || '', p.salary || '', p.assets || '', p.debt || '', p.house || '', p.monthlySave || '',
@@ -4310,20 +4596,34 @@
       toast('회원 매칭 프로필 CSV를 내보냈어요! 👥');
     });
 
-    $('btn-inq-send').addEventListener('click', () => {
+    $('btn-inq-send').addEventListener('click', async () => {
       const name = $('inq-name').value.trim();
       const contact = $('inq-contact').value.trim();
       const msg = $('inq-msg').value.trim();
       const doneEl = $('inq-done');
       if (!name || !contact || !msg) { doneEl.style.color = '#c2185b'; doneEl.textContent = '이름, 연락처, 내용을 모두 입력해 주세요.'; return; }
+      const inqId = 'inq_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      // 1) 로컬 임시 저장 (오프라인·임시 모드 대비)
       const inqs = getInquiries();
-      inqs.unshift({ name, contact, msg, done: false, at: new Date().toLocaleString('ko-KR') });
+      inqs.unshift({ id: inqId, name, contact, msg, done: false, at: new Date().toLocaleString('ko-KR') });
       setInquiries(inqs);
       $('inq-name').value = '';
       $('inq-contact').value = '';
       $('inq-msg').value = '';
       doneEl.style.color = '#047857';
       doneEl.textContent = '문의가 접수됐어요! 관리자 목록에서 바로 확인할 수 있어요.';
+      // 2) Supabase nn_inquiries INSERT (실시간 DB 연결 시에만 시도 · 실패해도 위 로컬 저장으로 접수 유지)
+      let dbOk = false;
+      if (sbOnline) {
+        const r = await sbFetch('nn_inquiries', {
+          method: 'POST', headers: { 'Prefer': 'return=minimal' },
+          body: JSON.stringify({ id: inqId, name: name, contact: contact, message: msg, done: false })
+        });
+        dbOk = r.ok;
+      }
+      if (!dbOk) {
+        doneEl.textContent = '문의가 이 기기에 임시 저장됐어요. (실시간 DB 연결 전)';
+      }
       if (getSession() === 'admin') renderAdmin();
     });
 
@@ -4413,13 +4713,60 @@
 
       const users = getUsers();
       const hash = await sha256('myrank_salt_' + id + '_' + pw);
+      const isAdminId = id === 'admin';
+
       if (authMode === 'signup') {
+        if (isAdminId) { err.textContent = '관리자 아이디는 가입할 수 없어요.'; return; }
         if (users[id]) { err.textContent = '이미 있는 아이디예요. 로그인해 주세요.'; return; }
-        users[id] = { hash, nick: nick || id, role: 'user', history: [], createdAt: new Date().toISOString() };
+        if (sbOnline === null) await sbInit();
+        if (sbOnline) {
+          const chk = await sbFetch('nn_members?id=eq.' + encodeURIComponent(id) + '&select=id');
+          if (chk.ok && Array.isArray(chk.data) && chk.data.length) { err.textContent = '이미 가입된 아이디예요. 로그인해 주세요.'; return; }
+        }
+        let dbOk = false;
+        if (sbOnline) {
+          // nn_members INSERT
+          const r = await sbFetch('nn_members', {
+            method: 'POST', headers: { 'Prefer': 'return=representation' },
+            body: JSON.stringify({ id: id, nick: nick || id, pw_hash: hash, role: 'user', profile: {} })
+          });
+          if (r.status === 409) { err.textContent = '이미 가입된 아이디예요. 로그인해 주세요.'; return; }
+          dbOk = r.ok;
+        }
+        users[id] = { hash, nick: nick || id, role: 'user', history: [], createdAt: new Date().toISOString(), profile: {} };
         setUsers(users);
         localStorage.setItem(SESS_KEY, id);
-      } else {
+        toast(dbOk ? '가입 완료! 실시간 DB에 저장됐어요 🎉' : '가입 완료! (로컬 임시 저장)');
+      } else if (isAdminId) {
+        // 관리자 계정은 기존 관리자 인증 그대로 유지
         if (!users[id] || users[id].hash !== hash) { err.textContent = '아이디 또는 비밀번호가 맞지 않아요.'; return; }
+        localStorage.setItem(SESS_KEY, id);
+      } else {
+        if (sbOnline === null) await sbInit();
+        const local = users[id];
+        let row = null;
+        if (sbOnline) {
+          // nn_members?id=eq.<id> 조회 후 pw_hash 일치 검증
+          const r = await sbFetch('nn_members?id=eq.' + encodeURIComponent(id) + '&select=*');
+          if (r.ok && Array.isArray(r.data) && r.data[0]) row = r.data[0];
+        }
+        const goodLocal = !!(local && local.hash === hash);
+        const goodRemote = !!(row && row.pw_hash === hash);
+        if (!goodLocal && !goodRemote) { err.textContent = '아이디 또는 비밀번호가 맞지 않아요.'; return; }
+        if (row) {
+          // 다른 폰/PC에서 가입한 계정도 로컬에 연결돼 어디서나 로그인 가능!
+          const merged = Object.assign({}, local || {}, sbRowToUser(row), { hash: row.pw_hash || hash });
+          merged.history = (local && local.history && local.history.length) ? local.history : [];
+          users[id] = merged;
+          setUsers(users);
+          if (!merged.history.length) loadRemoteHistory(id);
+        } else if (goodLocal) {
+          // 이 기기에만 있던 계정 → Supabase nn_members에 자동 등록
+          sbFetch('nn_members', {
+            method: 'POST', headers: { 'Prefer': 'return=representation' },
+            body: JSON.stringify({ id: id, nick: local.nick || id, pw_hash: local.hash, role: 'user', profile: local.profile || {} })
+          });
+        }
         localStorage.setItem(SESS_KEY, id);
       }
       $('auth-modal').classList.remove('open');
@@ -4431,6 +4778,7 @@
     renderPromo();
     renderAiMode();
     updateLiveCounter();
+    sbInit();
   </script>
 </body>
 </html>
