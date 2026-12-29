@@ -394,14 +394,14 @@
         const cnt = Math.max(1, Number($('c-cnt').value) || 1);
         const elec = $('c-elec').checked;
         const info = COURTS[reg];
-        const stamp = elec ? 27000 : 30000;
-        const unitSend = 5500;
+        const stamp = (elec ? 27000 : 30000) + (elec ? 1800 : 2000);
+        const unitSend = 5640;
         const send = (cnt * 8 + 10) * unitSend;
         $('ct-name').textContent = info[0];
         $('ct-stamp').textContent = won(stamp);
         $('ct-send').textContent = won(send);
         $('ct-total').textContent = won(stamp + send);
-        $('ct-note').innerHTML = '<strong>📍 ' + info[0] + ' 안내:</strong> ' + info[1] + '<br><span style="color:#64748b; font-size:0.84rem;">계산 기준: 인지대 ' + won(stamp) + ' + 송달료 (기본 10회 + 채권자 ' + cnt + '곳 × 8회) × 참고 단가 5,500원. 실제 납부액은 접수일 기준 대법원 전자소송 고지를 확인하세요.</span>';
+        $('ct-note').innerHTML = '<strong>📍 ' + info[0] + ' 안내:</strong> ' + info[1] + '<br><span style="color:#64748b; font-size:0.84rem;">계산 기준: 인지대(회생+금지명령) ' + won(stamp) + ' + 송달료 (기본 10회 + 채권자 ' + cnt + '곳 × 8회) × 5,640원(2026.7.1. 기준). 실제 납부액은 접수일 기준 대법원 전자소송 고지를 확인하세요.</span>';
       }
       ['c-region','c-cnt','c-elec'].forEach(id => {
         $(id).addEventListener('input', calcCourt);
