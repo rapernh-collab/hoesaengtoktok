@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>간이 채권자목록·변제계획안 PDF 생성기 | 회생톡톡</title>
+  <meta name="description" content="채권자별 원금·이자와 소득·부양가족을 입력하면 월 안분 배당액, 36/60개월 총 변제금, 면책 예상액 표를 자동 계산하고 PDF로 인쇄·저장할 수 있는 무료 상담 준비용 도구입니다.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://rapernh-collab.github.io/hoesaengtoktok/draft-plan.html">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .dp-wrap { max-width: 960px; margin: 0 auto; padding: 28px 18px 72px; }
+    .dp-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 22px; margin-bottom: 18px; box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04); }
+    .dp-card h1, .dp-card h2 { margin: 0 0 10px; color: #0b1b33; letter-spacing: -0.02em; }
+    .dp-card h1 { font-size: 1.45rem; }
+    .dp-card h2 { font-size: 1.12rem; }
+    .dp-warn { color: #dc2626; font-weight: 700; font-size: 0.92rem; line-height: 1.6; background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 12px 14px; margin: 12px 0 0; }
+    .dp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    .dp-field label { display: block; font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    .dp-field input, .dp-field select { width: 100%; box-sizing: border-box; padding: 10px 11px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 0.95rem; font-family: inherit; background: #fff; color: #0f172a; }
+    .dp-table-wrap { overflow-x: auto; margin-top: 12px; border: 1px solid #e2e8f0; border-radius: 12px; }
+    table.dp-table { width: 100%; border-collapse: collapse; min-width: 640px; font-size: 0.9rem; }
+    table.dp-table th, table.dp-table td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; text-align: right; }
+    table.dp-table th { background: #f8fafc; color: #334155; font-weight: 700; white-space: nowrap; }
+    table.dp-table th:first-child, table.dp-table td:first-child,
+    table.dp-table th:nth-child(2), table.dp-table td:nth-child(2) { text-align: left; }
+    table.dp-table td input, table.dp-table td select { width: 100%; box-sizing: border-box; padding: 7px 8px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; font-family: inherit; }
+    table.dp-table td input[type="number"] { text-align: right; }
+    .dp-btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .dp-btn { padding: 10px 16px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; font-weight: 700; font-size: 0.9rem; cursor: pointer; font-family: inherit; }
+    .dp-btn-primary { background: #0ea5e9; border-color: #0ea5e9; color: #fff; }
+    .dp-btn-teal { background: #0d9488; border-color: #0d9488; color: #fff; }
+    .dp-btn-del { padding: 6px 9px; font-size: 0.8rem; color: #dc2626; border-color: #fecaca; background: #fff; border-radius: 8px; cursor: pointer; }
+    .dp-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+    .dp-kpi { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 12px; padding: 12px 13px; }
+    .dp-kpi span { display: block; font-size: 0.78rem; color: #0369a1; font-weight: 700; margin-bottom: 4px; }
+    .dp-kpi strong { font-size: 1.12rem; color: #0b1b33; }
+    .dp-kpi.warn { background: #fef2f2; border-color: #fecaca; }
+    .dp-kpi.warn span { color: #b91c1c; }
+    .dp-badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; margin-top: 10px; }
+    .dp-badge.ok { background: #ccfbf1; color: #0f766e; }
+    .dp-badge.over { background: #fee2e2; color: #b91c1c; }
+    @media (max-width: 720px) {
+      .dp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dp-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media print {
+      .site-header, .dp-btn-row, .dp-del-col, .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .dp-card { box-shadow: none !important; border: 1px solid #999 !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img class="brand-logo" src="logo.png" alt="회생톡톡 로고" width="38" height="38">
+        <span class="brand-text">
+          <strong>회생톡톡 <small class="brand-paren">(개인회생의 모든 무료 정보)</small></strong>
+          <span>간이 변제계획안 PDF 생성기</span>
+        </span>
+      </a>
+      <nav class="section-nav" aria-label="페이지 목차">
+        <a href="index.html">← 계산기 홈</a>
+        <a href="guides.html">회생가이드20편</a>
+        <a href="about.html">사이트 소개</a>
+        <a href="privacy.html">개인정보처리방침</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="dp-wrap">
+    <section class="dp-card">
+      <h1>간이 채권자목록 · 변제계획안 PDF 생성기</h1>
+      <p style="margin:0; color:#475569; line-height:1.6;">채권자별 원금·이자와 소득·부양가족을 입력하면 <strong>채권자별 월 안분 배당액 · 총 변제금 · 면책 예상액 표</strong>가 즉시 계산됩니다. 입력값은 <strong>100% 내 브라우저 안에서만 계산</strong>되며 서버에 저장·전송되지 않습니다.</p>
+      <p class="dp-warn">※ 본 표는 참고용·상담 준비용 간이 모의 계산 결과이며, 법원 제출용 정식 신청서·법률 자문이 아닙니다. 실제 인정 생계비·청산가치·변제 기간은 관할 법원·대한법률구조공단(132)·법률 전문가 상담을 통해 확인하세요.</p>
+    </section>
+
+    <section class="dp-card">
+      <h2>1. 소득 · 가구 · 청산가치 기본 입력</h2>
+      <div class="dp-grid">
+        <div class="dp-field">
+          <label for="dp-year">기준 연도</label>
+          <select id="dp-year">
+            <option value="2027" selected>2027년 (중위소득 60%)</option>
+            <option value="2026">2026년 (중위소득 60%)</option>
+          </select>
+        </div>
+        <div class="dp-field">
+          <label for="dp-family">가구원 수 (본인 포함)</label>
+          <select id="dp-family">
+            <option value="1">1인 가구</option>
+            <option value="2" selected>2인 가구</option>
+            <option value="3">3인 가구</option>
+            <option value="4">4인 가구</option>
+            <option value="5">5인 가구</option>
+            <option value="6">6인 가구</option>
+          </select>
+        </div>
+        <div class="dp-field">
+          <label for="dp-months">변제 기간</label>
+          <select id="dp-months">
+            <option value="36" selected>36개월 (원칙 3년)</option>
+            <option value="48">48개월 (4년)</option>
+            <option value="60">60개월 (최대 5년)</option>
+          </select>
+        </div>
+        <div class="dp-field">
+          <label for="dp-income">월 평균 실수령 소득 (만 원)</label>
+          <input id="dp-income" type="number" min="0" step="1" value="300">
+        </div>
+        <div class="dp-field">
+          <label for="dp-extra">추가 인정 생계비 예상 (만 원)</label>
+          <input id="dp-extra" type="number" min="0" step="1" value="0">
+        </div>
+        <div class="dp-field">
+          <label for="dp-asset">청산가치 / 순재산 합계 (만 원)</label>
+          <input id="dp-asset" type="number" min="0" step="10" value="1500">
+        </div>
+      </div>
+    </section>
+
+    <section class="dp-card">
+      <h2>2. 채권자목록 입력 (무담보 채무 기준)</h2>
+      <p style="margin:0; color:#64748b; font-size:0.88rem;">실명·계좌번호 대신 'A은행', 'B카드'처럼 별칭으로 적어 두면 개인정보 걱정 없이 상담용 PDF를 뽑을 수 있습니다.</p>
+      <div class="dp-table-wrap">
+        <table class="dp-table">
+          <thead>
+            <tr>
+              <th style="width:28%;">채권자명 (별칭)</th>
+              <th style="width:18%;">구분</th>
+              <th style="width:22%;">원금 (만 원)</th>
+              <th style="width:22%;">이자·연체 (만 원)</th>
+              <th class="dp-del-col" style="width:10%; text-align:center;">삭제</th>
+            </tr>
+          </thead>
+          <tbody id="dp-rows"></tbody>
+        </table>
+      </div>
+      <div class="dp-btn-row no-print">
+        <button type="button" class="dp-btn dp-btn-primary" id="dp-add">+ 채권자 추가</button>
+        <button type="button" class="dp-btn" id="dp-reset">예시로 초기화</button>
+      </div>
+    </section>
+
+    <section class="dp-card" id="dp-result-card">
+      <h2>3. 예상 변제 요약 · 채권자별 안분 배당표</h2>
+      <div class="dp-summary">
+        <div class="dp-kpi"><span>월 기본 생계비 (중위 60%)</span><strong id="k-base">-</strong></div>
+        <div class="dp-kpi"><span>월 가용소득 (예상 변제금)</span><strong id="k-monthly">-</strong></div>
+        <div class="dp-kpi"><span>총 변제 예정액</span><strong id="k-total">-</strong></div>
+        <div class="dp-kpi" id="k-rate-box"><span>예상 변제율 (탕감률)</span><strong id="k-rate">-</strong></div>
+      </div>
+      <div id="dp-check-badge"></div>
+
+      <div class="dp-table-wrap" style="margin-top:14px;">
+        <table class="dp-table">
+          <thead>
+            <tr>
+              <th>채권자명</th>
+              <th>구분</th>
+              <th>채권 합계</th>
+              <th>비중</th>
+              <th>월 배당액</th>
+              <th>총 변제액</th>
+              <th>면책 예상액</th>
+            </tr>
+          </thead>
+          <tbody id="dp-out"></tbody>
+          <tfoot id="dp-foot"></tfoot>
+        </table>
+      </div>
+
+      <p class="dp-warn">※ 실제 법원 절차에서는 개시결정 기준 이자 정산, 우선권 채권(세금 등), 회생위원 보수 공제, 라이프니츠 현재가치 할인 세부 계산에 따라 금액이 달라집니다. 위 표는 상담 전 흐름 파악용 참고 자료로만 사용하세요.</p>
+
+      <div class="dp-btn-row no-print">
+        <button type="button" class="dp-btn dp-btn-teal" id="dp-print">📄 PDF 저장 / 인쇄</button>
+        <button type="button" class="dp-btn" id="dp-csv">📊 CSV 엑셀 파일 받기</button>
+        <a class="dp-btn" href="index.html#calc" style="text-decoration:none;">← 메인 계산기</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const LIVING = {
+        2026: { 1: 153.8543, 2: 251.9575, 3: 321.5422, 4: 389.6843, 5: 453.4031, 6: 513.3571 },
+        2027: { 1: 162.11,   2: 264.56,   3: 337.62,   4: 409.17,   5: 476.07,   6: 539.02 }
+      };
+      const DEFAULT_ROWS = [
+        { name: 'A은행 신용대출', type: '금융권 대출', principal: 3500, interest: 120 },
+        { name: 'B카드 카드론', type: '카드·캐피탈', principal: 1800, interest: 85 },
+        { name: 'C저축은행 대출', type: '2금융권', principal: 1200, interest: 60 }
+      ];
+      let rows = DEFAULT_ROWS.map(r => Object.assign({}, r));
+
+      const $ = id => document.getElementById(id);
+      const fmtMan = n => Math.round(n).toLocaleString('ko-KR') + '만 원';
+      const fmtWon = n => Math.round(n * 10000).toLocaleString('ko-KR') + '원';
+
+      function leibnizFactor(months) {
+        const r = 0.05 / 12;
+        return (1 - Math.pow(1 + r, -months)) / r;
+      }
+
+      function renderInputRows() {
+        const tbody = $('dp-rows');
+        tbody.innerHTML = '';
+        rows.forEach((row, idx) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td><input type="text" data-k="name" data-i="' + idx + '" value="' + escapeAttr(row.name) + '" placeholder="예: A은행"></td>' +
+            '<td><select data-k="type" data-i="' + idx + '">' +
+              ['금융권 대출','카드·캐피탈','2금융권','대부업','보증·지인','기타'].map(t =>
+                '<option value="' + t + '"' + (row.type === t ? ' selected' : '') + '>' + t + '</option>'
+              ).join('') +
+            '</select></td>' +
+            '<td><input type="number" min="0" step="10" data-k="principal" data-i="' + idx + '" value="' + row.principal + '"></td>' +
+            '<td><input type="number" min="0" step="1" data-k="interest" data-i="' + idx + '" value="' + row.interest + '"></td>' +
+            '<td class="dp-del-col" style="text-align:center;"><button type="button" class="dp-btn-del" data-del="' + idx + '">삭제</button></td>';
+          tbody.appendChild(tr);
+        });
+        tbody.querySelectorAll('input, select').forEach(el => {
+          el.addEventListener('input', () => {
+            const i = Number(el.dataset.i);
+            const k = el.dataset.k;
+            rows[i][k] = (k === 'principal' || k === 'interest') ? Math.max(0, Number(el.value) || 0) : el.value;
+            calc();
+          });
+        });
+        tbody.querySelectorAll('[data-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (rows.length <= 1) return;
+            rows.splice(Number(btn.dataset.del), 1);
+            renderInputRows();
+            calc();
+          });
+        });
+      }
+
+      function escapeAttr(s) {
+        return String(s || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      }
+
+      function calc() {
+        const year = $('dp-year').value;
+        const family = Number($('dp-family').value);
+        const months = Number($('dp-months').value);
+        const income = Math.max(0, Number($('dp-income').value) || 0);
+        const extra = Math.max(0, Number($('dp-extra').value) || 0);
+        const asset = Math.max(0, Number($('dp-asset').value) || 0);
+
+        const baseLiving = LIVING[year][family] || LIVING[2027][2];
+        const rawMonthly = Math.max(0, income - baseLiving - extra);
+        const minMonthlyForAsset = asset / leibnizFactor(months);
+        const pv = rawMonthly * leibnizFactor(months);
+        const meetsAsset = pv >= asset;
+
+        const appliedMonthly = rawMonthly;
+        const totalRepay = appliedMonthly * months;
+
+        const totalDebt = rows.reduce((s, r) => s + r.principal + r.interest, 0);
+        const rate = totalDebt > 0 ? Math.min(100, (totalRepay / totalDebt) * 100) : 0;
+
+        $('k-base').textContent = baseLiving.toFixed(1) + '만 원';
+        $('k-monthly').textContent = appliedMonthly.toFixed(1) + '만 원';
+        $('k-total').textContent = fmtMan(totalRepay);
+        $('k-rate').textContent = rate.toFixed(1) + '% (탕감 ' + Math.max(0, 100 - rate).toFixed(1) + '%)';
+
+        const badge = $('dp-check-badge');
+        if (totalDebt <= 0) {
+          badge.innerHTML = '<span class="dp-badge over">채권자 금액을 입력해 주세요.</span>';
+        } else if (meetsAsset) {
+          badge.innerHTML = '<span class="dp-badge ok">✅ 현재가치 ' + fmtMan(pv) + ' ≥ 청산가치 ' + fmtMan(asset) + ' — ' + months + '개월 충족 예상</span>';
+        } else {
+          badge.innerHTML = '<span class="dp-badge over">⚠ 현재가치 ' + fmtMan(pv) + ' &lt; 청산가치 ' + fmtMan(asset) + ' — 월 약 ' + minMonthlyForAsset.toFixed(1) + '만 원 이상 또는 기간 연장(최대 60개월) 검토 필요</span>';
+        }
+
+        const out = $('dp-out');
+        out.innerHTML = '';
+        let sumMonthly = 0, sumRepay = 0, sumWriteOff = 0;
+        rows.forEach(r => {
+          const debt = r.principal + r.interest;
+          const share = totalDebt > 0 ? debt / totalDebt : 0;
+          const mPay = appliedMonthly * share;
+          const tPay = Math.min(debt, totalRepay * share);
+          const wOff = Math.max(0, debt - tPay);
+          sumMonthly += mPay; sumRepay += tPay; sumWriteOff += wOff;
+          const tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td>' + escapeAttr(r.name || '미입력') + '</td>' +
+            '<td>' + escapeAttr(r.type) + '</td>' +
+            '<td>' + fmtWon(debt) + '</td>' +
+            '<td>' + (share * 100).toFixed(1) + '%</td>' +
+            '<td>' + fmtWon(mPay) + '</td>' +
+            '<td>' + fmtWon(tPay) + '</td>' +
+            '<td>' + fmtWon(wOff) + '</td>';
+          out.appendChild(tr);
+        });
+        $('dp-foot').innerHTML =
+          '<tr style="font-weight:800; background:#f8fafc;">' +
+            '<td colspan="2">합계 (' + rows.length + '곳)</td>' +
+            '<td>' + fmtWon(totalDebt) + '</td>' +
+            '<td>100.0%</td>' +
+            '<td>' + fmtWon(sumMonthly) + '</td>' +
+            '<td>' + fmtWon(sumRepay) + '</td>' +
+            '<td>' + fmtWon(sumWriteOff) + '</td>' +
+          '</tr>';
+      }
+
+      ['dp-year','dp-family','dp-months','dp-income','dp-extra','dp-asset'].forEach(id => {
+        $(id).addEventListener('input', calc);
+      });
+      $('dp-add').addEventListener('click', () => {
+        rows.push({ name: '', type: '금융권 대출', principal: 0, interest: 0 });
+        renderInputRows();
+        calc();
+      });
+      $('dp-reset').addEventListener('click', () => {
+        rows = DEFAULT_ROWS.map(r => Object.assign({}, r));
+        renderInputRows();
+        calc();
+      });
+      $('dp-print').addEventListener('click', () => window.print());
+      $('dp-csv').addEventListener('click', () => {
+        const months = Number($('dp-months').value);
+        const income = Number($('dp-income').value) || 0;
+        const extra = Number($('dp-extra').value) || 0;
+        const year = $('dp-year').value;
+        const family = Number($('dp-family').value);
+        const baseLiving = LIVING[year][family] || LIVING[2027][2];
+        const monthly = Math.max(0, income - baseLiving - extra);
+        const totalRepay = monthly * months;
+        const totalDebt = rows.reduce((s, r) => s + r.principal + r.interest, 0);
+        const lines = ['채권자명,구분,원금(원),이자(원),채권합계(원),비중(%),월배당액(원),총변제액(원),면책예상액(원)'];
+        rows.forEach(r => {
+          const debt = r.principal + r.interest;
+          const share = totalDebt > 0 ? debt / totalDebt : 0;
+          const mPay = monthly * share;
+          const tPay = Math.min(debt, totalRepay * share);
+          const wOff = Math.max(0, debt - tPay);
+          lines.push([
+            '"' + String(r.name || '').replace(/"/g,'""') + '"',
+            '"' + r.type + '"',
+            Math.round(r.principal * 10000),
+            Math.round(r.interest * 10000),
+            Math.round(debt * 10000),
+            (share * 100).toFixed(1),
+            Math.round(mPay * 10000),
+            Math.round(tPay * 10000),
+            Math.round(wOff * 10000)
+          ].join(','));
+        });
+        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'hoesaengtoktok-draft-plan.csv';
+        a.click();
+      });
+
+      renderInputRows();
+      calc();
+    })();
+  </script>
+</body>
+</html>
