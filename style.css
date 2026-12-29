@@ -119,16 +119,16 @@ strong { font-weight: 700; }
   gap: 6px;
 }
 .section-nav a {
-  padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  padding: 6px 6px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
   color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--line);
-  white-space: nowrap; text-align: center;
+  white-space: nowrap; text-align: center; letter-spacing: -0.03em;
   text-decoration: none; transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
 .section-nav a:hover { border-color: var(--accent); color: var(--accent-dark); background: var(--accent-soft); }
 @media (max-width: 720px) {
   .header-inner { flex-direction: column; align-items: stretch; gap: 10px; }
-  .section-nav { width: 100%; }
-  .section-nav a { padding: 6px 4px; font-size: 11px; }
+  .section-nav { width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+  .section-nav a { padding: 6px 2px; font-size: 10.5px; letter-spacing: -0.04em; }
 }
 
 /* ---------- Hero ---------- */
@@ -619,13 +619,15 @@ button.video-card .video-hero-icon { background: rgba(11, 27, 51, 0.62); }
 }
 
 @media (max-width: 760px) {
-  html { scroll-padding-top: 112px; }
+  html { scroll-padding-top: 148px; }
   .header-inner { gap: 6px 14px; padding-top: 8px; padding-bottom: 8px; }
   .section-nav {
-    width: 100%; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; padding-bottom: 2px;
-    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    width: 100%;
+    overflow-x: visible;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
   }
-  .section-nav::-webkit-scrollbar { display: none; }
+  .section-nav a { font-size: 10.5px; padding: 6px 2px; letter-spacing: -0.04em; }
   .container { padding: 0 14px; }
   .hero { padding-top: 22px; padding-bottom: 18px; }
   .section-card { padding: 20px 16px 20px; margin-bottom: 16px; border-radius: 16px; }
@@ -645,7 +647,7 @@ button.video-card .video-hero-icon { background: rgba(11, 27, 51, 0.62); }
 @media (max-width: 620px) {
   .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .metric-grid .metric:last-child { grid-column: 1 / -1; }
-  .section-nav a { font-size: 12px; padding: 5px 10px; }
+  .section-nav a { font-size: 10.5px; padding: 6px 2px; letter-spacing: -0.045em; }
 }
 
 @media (max-width: 380px) {
