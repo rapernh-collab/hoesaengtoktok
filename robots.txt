@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rapernh-collab.github.io/hoesaengtoktok/sitemap.xml
