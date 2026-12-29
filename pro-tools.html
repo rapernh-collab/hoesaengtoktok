@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>계좌 거래내역 분류기 · 30초 자가진단 · 관할 법원 실비 계산기 | 회생톡톡</title>
+  <meta name="description" content="1년치 계좌 거래내역 CSV 자동 분류기, 개인회생·파산·워크아웃 30초 자가진단기, 전국 관할 회생법원 찾기 및 인지대·송달료 실비 계산기를 무료로 제공합니다. 모든 데이터는 브라우저 안에서만 처리됩니다.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://rapernh-collab.github.io/hoesaengtoktok/pro-tools.html">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .pt-wrap { max-width: 960px; margin: 0 auto; padding: 26px 18px 76px; }
+    .pt-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 22px; margin-bottom: 18px; box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04); }
+    .pt-card h1, .pt-card h2 { margin: 0 0 10px; color: #0b1b33; letter-spacing: -0.02em; }
+    .pt-card h1 { font-size: 1.4rem; }
+    .pt-card h2 { font-size: 1.12rem; }
+    .pt-warn { color: #dc2626; font-weight: 700; font-size: 0.9rem; line-height: 1.6; background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 11px 13px; margin: 12px 0 0; }
+    .pt-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+    .pt-tab { padding: 11px 8px; border-radius: 11px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; font-weight: 700; font-size: 0.9rem; cursor: pointer; font-family: inherit; text-align: center; }
+    .pt-tab.active { background: #0ea5e9; border-color: #0ea5e9; color: #fff; }
+    .pt-panel { display: none; }
+    .pt-panel.active { display: block; }
+    .pt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    .pt-field label { display: block; font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    .pt-field input, .pt-field select, .pt-field textarea { width: 100%; box-sizing: border-box; padding: 10px 11px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 0.94rem; font-family: inherit; background: #fff; color: #0f172a; }
+    .pt-field textarea { min-height: 130px; font-family: monospace; font-size: 0.84rem; line-height: 1.5; }
+    .pt-field.full { grid-column: 1 / -1; }
+    .pt-btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .pt-btn { padding: 10px 15px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; font-weight: 700; font-size: 0.88rem; cursor: pointer; font-family: inherit; }
+    .pt-btn-primary { background: #0ea5e9; border-color: #0ea5e9; color: #fff; }
+    .pt-btn-teal { background: #0d9488; border-color: #0d9488; color: #fff; }
+    .pt-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+    .pt-kpi { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 12px; padding: 12px; }
+    .pt-kpi span { display: block; font-size: 0.78rem; font-weight: 700; color: #0369a1; margin-bottom: 4px; }
+    .pt-kpi strong { font-size: 1.1rem; color: #0b1b33; }
+    .pt-kpi.alert { background: #fef2f2; border-color: #fecaca; }
+    .pt-kpi.alert span { color: #b91c1c; }
+    .pt-table-wrap { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 12px; margin-top: 12px; }
+    table.pt-table { width: 100%; border-collapse: collapse; min-width: 560px; font-size: 0.88rem; }
+    table.pt-table th, table.pt-table td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: right; }
+    table.pt-table th:first-child, table.pt-table td:first-child,
+    table.pt-table th:nth-child(2), table.pt-table td:nth-child(2),
+    table.pt-table th:nth-child(3), table.pt-table td:nth-child(3) { text-align: left; }
+    table.pt-table th { background: #f8fafc; font-weight: 700; color: #334155; }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; }
+    .tag-big { background: #fee2e2; color: #b91c1c; }
+    .tag-live { background: #e0f2fe; color: #0369a1; }
+    .tag-debt { background: #fef3c7; color: #92400e; }
+    .tag-in { background: #ccfbf1; color: #0f766e; }
+    .tag-etc { background: #f1f5f9; color: #475569; }
+    .diag-res { margin-top: 14px; padding: 18px; border-radius: 14px; border: 2px solid #0ea5e9; background: #f0f9ff; }
+    .diag-res h3 { margin: 0 0 8px; font-size: 1.2rem; color: #0b1b33; }
+    .diag-res ul { margin: 8px 0 0; padding-left: 18px; line-height: 1.65; color: #1e293b; }
+    @media (max-width: 720px) {
+      .pt-tabs { grid-template-columns: 1fr; }
+      .pt-grid { grid-template-columns: 1fr; }
+      .pt-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media print {
+      .site-header, .pt-tabs, .pt-btn-row, .no-print { display: none !important; }
+      .pt-card { box-shadow: none !important; border: 1px solid #999 !important; }
+    }
+  </style>
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img class="brand-logo" src="logo.png" alt="회생톡톡 로고" width="38" height="38">
+        <span class="brand-text">
+          <strong>회생톡톡 <small class="brand-paren">(개인회생의 모든 무료 정보)</small></strong>
+          <span>실무 분석·진단 도구</span>
+        </span>
+      </a>
+      <nav class="section-nav" aria-label="페이지 목차">
+        <a href="index.html">← 계산기 홈</a>
+        <a href="draft-plan.html">변제계획안PDF</a>
+        <a href="toolkit.html">서류 준비실</a>
+        <a href="guides.html">회생가이드20편</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="pt-wrap">
+    <section class="pt-card">
+      <h1>법무사 실무용 무료 분석 · 진단 도구 3종</h1>
+      <p style="margin:0; color:#475569; line-height:1.6;">계좌 거래내역 자동 분류기, 30초 제도 자가진단기, 전국 관할 회생법원·실비 계산기를 <strong>100% 내 브라우저 안에서만 무료로</strong> 바로 사용할 수 있습니다. 업로드한 CSV는 서버에 전혀 저장·전송되지 않습니다.</p>
+      <p class="pt-warn">※ 본 도구는 참고용·상담 준비용 자동 정리 도구이며 법률 자문이나 법원 확정 비용이 아닙니다. 정확한 신청 자격·관할·인지대·송달료는 관할 법원·대한법률구조공단(132)·법률 전문가 상담을 통해 확인하세요.</p>
+      <div class="pt-tabs no-print">
+        <button type="button" class="pt-tab active" data-tab="bank">1. 계좌 거래내역 분류기</button>
+        <button type="button" class="pt-tab" data-tab="diag">2. 30초 제도 자가진단</button>
+        <button type="button" class="pt-tab" data-tab="court">3. 관할 법원·실비 계산</button>
+      </div>
+    </section>
+
+    <!-- 탭 1: 계좌 거래내역 자동 분류기 -->
+    <section class="pt-card pt-panel active" id="panel-bank">
+      <h2>1. 계좌 거래내역 자동 분류기 (CSV 업로드 · 붙여넣기)</h2>
+      <p style="margin:0; color:#64748b; font-size:0.88rem;">은행에서 받은 거래내역 CSV를 올리거나 아래 칸에 <code>날짜, 내용, 출금액, 입금액</code> 형식으로 붙여 넣으면 <strong>소명 대상 고액 출금·채무상환·생활비·입금</strong>을 자동 분류합니다.</p>
+      <div class="pt-grid no-print">
+        <div class="pt-field">
+          <label for="b-file">CSV 파일 선택 (서버 전송 0)</label>
+          <input id="b-file" type="file" accept=".csv,.txt">
+        </div>
+        <div class="pt-field">
+          <label for="b-limit">고액 출금(소명 대상) 기준</label>
+          <select id="b-limit">
+            <option value="300000">30만 원 이상</option>
+            <option value="500000" selected>50만 원 이상</option>
+            <option value="1000000">100만 원 이상</option>
+          </select>
+        </div>
+        <div class="pt-field full">
+          <label for="b-text">거래내역 텍스트 붙여넣기 (CSV / 탭 구분)</label>
+          <textarea id="b-text" placeholder="2026-11-01,월급입금,0,3200000&#10;2026-11-02,월세이체,650000,0&#10;2026-11-03,A은행대출이자,480000,0"></textarea>
+        </div>
+      </div>
+      <div class="pt-btn-row no-print">
+        <button type="button" class="pt-btn pt-btn-primary" id="btn-bank-run">🔍 자동 분류하기</button>
+        <button type="button" class="pt-btn" id="btn-bank-sample">예시 데이터 불러오기</button>
+        <button type="button" class="pt-btn pt-btn-teal" id="btn-bank-csv">📊 분류 결과 CSV 받기</button>
+        <button type="button" class="pt-btn" onclick="window.print()">📄 인쇄 / PDF</button>
+      </div>
+      <div class="pt-kpis">
+        <div class="pt-kpi"><span>총 입금</span><strong id="b-sum-in">0원</strong></div>
+        <div class="pt-kpi"><span>총 출금</span><strong id="b-sum-out">0원</strong></div>
+        <div class="pt-kpi"><span>채무상환·이자</span><strong id="b-sum-debt">0원</strong></div>
+        <div class="pt-kpi alert"><span>소명 대상 고액 출금</span><strong id="b-sum-big">0건</strong></div>
+      </div>
+      <div class="pt-table-wrap">
+        <table class="pt-table">
+          <thead>
+            <tr>
+              <th>날짜</th>
+              <th>적요 / 내용</th>
+              <th>분류</th>
+              <th>출금액</th>
+              <th>입금액</th>
+            </tr>
+          </thead>
+          <tbody id="b-out">
+            <tr><td colspan="5" style="text-align:center; color:#64748b; padding:18px;">[예시 데이터 불러오기]를 누르거나 CSV를 올려 보세요.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="pt-warn">※ 자동 키워드 분류 결과는 참고용입니다. 최종 소명자료 제출 전 실제 사용처(영수증·계약서·이체확인증)를 꼭 직접 확인하세요.</p>
+    </section>
+
+    <!-- 탭 2: 30초 제도 자가진단 -->
+    <section class="pt-card pt-panel" id="panel-diag">
+      <h2>2. 개인회생 · 파산 · 워크아웃 30초 자가진단</h2>
+      <p style="margin:0; color:#64748b; font-size:0.88rem;">아래 5가지만 고르면 현재 상황에서 가장 먼저 검토해 볼 만한 제도를 바로 정리해 줍니다.</p>
+      <div class="pt-grid">
+        <div class="pt-field">
+          <label for="d-income">현재 정기 소득이 있나요?</label>
+          <select id="d-income">
+            <option value="yes">네 (직장인·아르바이트·프리랜서·사업 소득)</option>
+            <option value="no">아니요 (무직·근로 어려움)</option>
+          </select>
+        </div>
+        <div class="pt-field">
+          <label for="d-debt">무담보 총 채무액</label>
+          <select id="d-debt">
+            <option value="small">3,000만 원 이하</option>
+            <option value="mid" selected>3,000만 원 초과 ~ 10억 원 이하</option>
+            <option value="over">10억 원 초과</option>
+          </select>
+        </div>
+        <div class="pt-field">
+          <label for="d-secured">담보 채무액 (부동산·차량 등)</label>
+          <select id="d-secured">
+            <option value="ok" selected>15억 원 이하 (또는 없음)</option>
+            <option value="over">15억 원 초과</option>
+          </select>
+        </div>
+        <div class="pt-field">
+          <label for="d-private">사채·지인 채무·세금이 섞여 있나요?</label>
+          <select id="d-private">
+            <option value="yes" selected>네 (금융권 외 채무도 있음)</option>
+            <option value="no">아니요 (대부분 제도권 은행·카드)</option>
+          </select>
+        </div>
+        <div class="pt-field full">
+          <label for="d-asset">재산이 채무보다 많나요?</label>
+          <select id="d-asset">
+            <option value="no" selected>아니요 (빚이 재산보다 많음)</option>
+            <option value="yes">네 (재산이 더 많음)</option>
+          </select>
+        </div>
+      </div>
+      <div class="pt-btn-row no-print">
+        <button type="button" class="pt-btn pt-btn-primary" id="btn-diag">✅ 30초 진단 결과 보기</button>
+      </div>
+      <div class="diag-res" id="diag-out"></div>
+      <p class="pt-warn">※ 실제 신청 가능 여부는 소득 안정성, 최근 채무 경위, 면책불허가 사유 등에 따라 달라집니다.</p>
+    </section>
+
+    <!-- 탭 3: 관할 회생법원 찾기 + 법원 실비 계산기 -->
+    <section class="pt-card pt-panel" id="panel-court">
+      <h2>3. 전국 관할 회생법원 찾기 · 법원 실비(인지대·송달료) 계산기</h2>
+      <p style="margin:0; color:#64748b; font-size:0.88rem;">거주 지역과 채권자 수만 넣으면 <strong>관할 법원 + 예상 인지대·송달료 합계</strong>를 바로 계산해 줍니다.</p>
+      <div class="pt-grid">
+        <div class="pt-field">
+          <label for="c-region">거주 지역 (주민등록 기준)</label>
+          <select id="c-region">
+            <option value="서울">서울특별시</option>
+            <option value="경기남부">경기도 남부 (수원·성남·용인·화성·안양·평택 등)</option>
+            <option value="경기북부">경기도 북부 (의정부·고양·남양주·파주·구리·포천·양주 등)</option>
+            <option value="인천">인천광역시 · 부천 · 김포</option>
+            <option value="부산">부산광역시</option>
+            <option value="대구">대구광역시 · 경상북도</option>
+            <option value="광주">광주광역시 · 전라남도</option>
+            <option value="대전">대전광역시 · 세종 · 충청남도</option>
+            <option value="울산">울산광역시 · 경상남도</option>
+            <option value="강원">강원특별자치도</option>
+            <option value="충북">충청북도</option>
+            <option value="전북">전북특별자치도</option>
+            <option value="제주">제주특별자치도</option>
+          </select>
+        </div>
+        <div class="pt-field">
+          <label for="c-cnt">채권자 수 (곳)</label>
+          <input id="c-cnt" type="number" min="1" max="100" value="8">
+        </div>
+        <div class="pt-field full">
+          <label><input id="c-elec" type="checkbox" checked> 전자소송 접수 (인지대 10% 할인 적용)</label>
+        </div>
+      </div>
+      <div class="pt-kpis">
+        <div class="pt-kpi"><span>관할 법원</span><strong id="ct-name" style="font-size:0.98rem;">서울회생법원</strong></div>
+        <div class="pt-kpi"><span>예상 인지대</span><strong id="ct-stamp">27,000원</strong></div>
+        <div class="pt-kpi"><span>예상 송달료</span><strong id="ct-send">441,600원</strong></div>
+        <div class="pt-kpi alert"><span>총 예상 법원 실비</span><strong id="ct-total">468,600원</strong></div>
+      </div>
+      <div id="ct-note" style="margin-top:12px; padding:12px 14px; border-radius:10px; background:#f8fafc; border:1px solid #e2e8f0; font-size:0.9rem; color:#334155; line-height:1.6;"></div>
+      <p class="pt-warn">※ 송달료는 일반적으로 (채권자 수 × 8회분 + 기본 10회분) × 1회 송달료(참고 단가 5,200~5,500원 변동 가능) 기준으로 추산한 참고치이며, 실제 납부액은 접수 시 법원 안내를 따르세요. (외부 회생위원 선임 시 보수 예납금이 별도로 발생할 수 있습니다.)</p>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const $ = id => document.getElementById(id);
+      const won = n => Math.round(n).toLocaleString('ko-KR') + '원';
+
+      // 탭 전환 + 해시 직행
+      function openTab(name) {
+        if (!$('panel-' + name)) return;
+        document.querySelectorAll('.pt-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+        document.querySelectorAll('.pt-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+      }
+      document.querySelectorAll('.pt-tab').forEach(btn => {
+        btn.addEventListener('click', () => openTab(btn.dataset.tab));
+      });
+      if (location.hash) openTab(location.hash.replace('#', ''));
+
+      // 탭 1: 계좌 거래내역 분류기
+      let lastParsed = [];
+      function classify(desc, outAmt, inAmt, limit) {
+        const d = desc.toLowerCase();
+        if (inAmt > 0 && outAmt === 0) return { label: '입금·수입', cls: 'tag-in' };
+        if (/대출|이자|카드론|상환|캐피탈|저축은행|대부|신용|할부/.test(d)) return { label: '채무상환·이자', cls: 'tag-debt' };
+        if (outAmt >= limit) return { label: '고액출금(소명대상)', cls: 'tag-big' };
+        if (/월세|관리비|전기|가스|수도|통신|kt|skt|lg|병원|약국|마트|식당|편의점|교통|버스|지하철|주유|다이소|쿠팡/.test(d)) return { label: '생활비·주거·공과금', cls: 'tag-live' };
+        return { label: '일반/기타 출금', cls: 'tag-etc' };
+      }
+      function parseNum(v) {
+        const n = Number(String(v || '').replace(/[^\d.-]/g, ''));
+        return isNaN(n) ? 0 : Math.abs(n);
+      }
+      function runBank() {
+        const limit = Number($('b-limit').value) || 500000;
+        const raw = $('b-text').value.trim();
+        const lines = raw.split(/\r?\n/).filter(Boolean);
+        lastParsed = [];
+        let sumIn = 0, sumOut = 0, sumDebt = 0, bigCnt = 0;
+
+        lines.forEach(line => {
+          const cols = line.includes('\t') ? line.split('\t') : line.split(',');
+          if (cols.length < 3) return;
+          const date = cols[0].trim();
+          const desc = cols[1].trim();
+          if (/날짜|일자|거래일/.test(date)) return;
+          const outAmt = parseNum(cols[2]);
+          const inAmt = parseNum(cols[3]);
+          const c = classify(desc, outAmt, inAmt, limit);
+          if (outAmt >= limit && c.cls !== 'tag-in') bigCnt++;
+          sumIn += inAmt; sumOut += outAmt;
+          if (c.cls === 'tag-debt') sumDebt += outAmt;
+          lastParsed.push({ date, desc, outAmt, inAmt, cat: c.label, cls: c.cls });
+        });
+
+        $('b-sum-in').textContent = won(sumIn);
+        $('b-sum-out').textContent = won(sumOut);
+        $('b-sum-debt').textContent = won(sumDebt);
+        $('b-sum-big').textContent = bigCnt + '건';
+
+        const tbody = $('b-out');
+        if (!lastParsed.length) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#64748b; padding:18px;">인식할 거래내역이 없습니다. 형식: 날짜, 내용, 출금액, 입금액</td></tr>';
+          return;
+        }
+        tbody.innerHTML = lastParsed.map(r =>
+          '<tr><td>' + esc(r.date) + '</td><td>' + esc(r.desc) + '</td><td><span class="tag ' + r.cls + '">' + r.cat + '</span></td>' +
+          '<td>' + (r.outAmt ? won(r.outAmt) : '-') + '</td><td>' + (r.inAmt ? won(r.inAmt) : '-') + '</td></tr>'
+        ).join('');
+      }
+      function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+      $('b-file').addEventListener('change', e => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = () => { $('b-text').value = reader.result; runBank(); };
+        reader.readAsText(f, 'utf-8');
+      });
+      $('btn-bank-run').addEventListener('click', runBank);
+      $('b-limit').addEventListener('change', runBank);
+      $('btn-bank-sample').addEventListener('click', () => {
+        $('b-text').value =
+          '2026-11-01,급여입금(회사),0,3150000\n' +
+          '2026-11-02,월세이체(임대인),650000,0\n' +
+          '2026-11-03,A은행 신용대출 이자,420000,0\n' +
+          '2026-11-05,B카드 카드론 상환,580000,0\n' +
+          '2026-11-07,이마트 장보기,118000,0\n' +
+          '2026-11-09,홍길동 송금,800000,0\n' +
+          '2026-11-12,SKT 통신요금,65000,0\n' +
+          '2026-11-15,ATM 현금출금,700000,0\n' +
+          '2026-11-18,쿠팡 생필품,54000,0';
+        runBank();
+      });
+      $('btn-bank-csv').addEventListener('click', () => {
+        if (!lastParsed.length) return alert('먼저 거래내역을 자동 분류해 주세요.');
+        const lines = ['날짜,적요,분류,출금액,입금액'].concat(
+          lastParsed.map(r => [r.date, '"' + r.desc.replace(/"/g,'""') + '"', r.cat, r.outAmt, r.inAmt].join(','))
+        );
+        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'hoesaengtoktok-bank-classified.csv';
+        a.click();
+      });
+
+      // 탭 2: 30초 자가진단
+      function runDiag() {
+        const inc = $('d-income').value;
+        const debt = $('d-debt').value;
+        const sec = $('d-secured').value;
+        const priv = $('d-private').value;
+        const asset = $('d-asset').value;
+
+        let title = '', points = [];
+        if (asset === 'yes') {
+          title = '⚖️ 재산이 채무보다 많습니다 → 채무 조정/매각 전략 우선 검토';
+          points = ['개인회생·파산은 기본적으로 지급 불능(채무 > 재산) 상태에서 실익이 큽니다.', '보유 자산 일부 매각·대환·이자 조정(워크아웃) 여부를 먼저 검토해 보세요.'];
+        } else if (inc === 'no') {
+          title = '🧾 정기 소득 없음 → 개인파산·면책 (또는 취업 후 개인회생) 검토';
+          points = ['정기적인 소득이 없으면 개인회생보다 개인파산·면책 요건을 먼저 따져보는 경우가 많습니다.', '단, 향후 급여소득이 생길 예정이라면 개인회생이 유리할 수 있습니다.'];
+        } else if (debt === 'over' || sec === 'over') {
+          title = '🏛️ 개인회생 한도 초과 가능성 → 일반회생·파산 상담 필요';
+          points = ['개인회생은 원칙적으로 무담보 10억 원, 담보 15억 원 이하 채무자가 대상입니다.', '초과한다면 일반회생 등 다른 법정 절차를 전문가와 상담하세요.'];
+        } else if (debt === 'small' && priv === 'no') {
+          title = '🤝 신용회복위원회 워크아웃 (또는 신속채무조정) 우선 비교';
+          points = ['채무가 비교적 작고 대부분 협약 금융권이라면, 비용·절차가 간단한 워크아웃이 유리할 수 있습니다.', '이자 감면·장기 분할이 충분한지 개인회생 변제금과 비교해 선택하세요.'];
+        } else {
+          title = '✅ 개인회생 우선 검토 적합';
+          points = ['정기 소득이 있고 채무가 한도(무담보 10억/담보 15억 이하) 안이라면 개인회생이 대표적 해결책입니다.', '사채·지인 채무까지 포함할 수 있고, 원칙적으로 36개월(최대 60개월) 변제 후 잔여 채무 면책을 노릴 수 있습니다.', '다음 단계: 메인 계산기에서 예상 월 변제금·탕감률을 바로 확인해 보세요!'];
+        }
+        $('diag-out').innerHTML = '<h3>' + title + '</h3><ul>' + points.map(p => '<li>' + p + '</li>').join('') + '</ul>';
+      }
+      $('btn-diag').addEventListener('click', runDiag);
+      ['d-income','d-debt','d-secured','d-private','d-asset'].forEach(id => $(id).addEventListener('change', runDiag));
+      runDiag();
+
+      // 탭 3: 관할 회생법원 + 실비 계산기
+      const COURTS = {
+        '서울': ['서울회생법원', '서초동 위치. 전담 회생법원으로 실무준칙이 비교적 명확하고 절차가 체계적입니다.'],
+        '경기남부': ['수원회생법원', '수원시 영통구 위치. 경기 남부 지역 전담 회생법원입니다.'],
+        '경기북부': ['의정부지방법원 (회생파산 전담부)', '의정부·고양·남양주·파주 등 경기 북부 지역 관할입니다.'],
+        '인천': ['인천지방법원 (개인회생과)', '인천광역시 및 부천·김포 등 관할입니다.'],
+        '부산': ['부산회생법원', '부산 전담 회생법원으로 신속한 심사 체계를 운영합니다.'],
+        '대구': ['대구지방법원 (회생파산부)', '대구광역시 및 경상북도 관할입니다.'],
+        '광주': ['광주지방법원 (회생파산부)', '광주광역시 및 전라남도 관할입니다.'],
+        '대전': ['대전지방법원 (회생파산부)', '대전·세종·충남 지역 관할입니다.'],
+        '울산': ['울산지방법원 (회생파산부)', '울산광역시 및 일부 경남 지역 관할입니다(창원 등 별도 지방법원 확인).'],
+        '강원': ['춘천지방법원 (또는 강릉지원)', '강원특별자치도 거주지별 본원·지원 관할 확인이 필요합니다.'],
+        '충북': ['청주지방법원', '충청북도 관할입니다.'],
+        '전북': ['전주지방법원', '전북특별자치도 관할입니다.'],
+        '제주': ['제주지방법원', '제주특별자치도 관할입니다.']
+      };
+      function calcCourt() {
+        const reg = $('c-region').value;
+        const cnt = Math.max(1, Number($('c-cnt').value) || 1);
+        const elec = $('c-elec').checked;
+        const info = COURTS[reg];
+        const stamp = elec ? 27000 : 30000;
+        const unitSend = 5500;
+        const send = (cnt * 8 + 10) * unitSend;
+        $('ct-name').textContent = info[0];
+        $('ct-stamp').textContent = won(stamp);
+        $('ct-send').textContent = won(send);
+        $('ct-total').textContent = won(stamp + send);
+        $('ct-note').innerHTML = '<strong>📍 ' + info[0] + ' 안내:</strong> ' + info[1] + '<br><span style="color:#64748b; font-size:0.84rem;">계산 기준: 인지대 ' + won(stamp) + ' + 송달료 (기본 10회 + 채권자 ' + cnt + '곳 × 8회) × 참고 단가 5,500원. 실제 납부액은 접수일 기준 대법원 전자소송 고지를 확인하세요.</span>';
+      }
+      ['c-region','c-cnt','c-elec'].forEach(id => {
+        $(id).addEventListener('input', calcCourt);
+        $(id).addEventListener('change', calcCourt);
+      });
+      calcCourt();
+    })();
+  </script>
+</body>
+</html>
