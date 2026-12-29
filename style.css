@@ -74,6 +74,17 @@ strong { font-weight: 700; }
 }
 .skip-link:focus { left: 0; }
 
+/* ---------- Centered Hero Logo ---------- */
+.hero-centered { text-align: center; }
+.hero-centered .hero-sub { margin-left: auto; margin-right: auto; }
+.hero-centered .notice-badge { margin-left: auto; margin-right: auto; text-align: left; }
+.hero-centered .privacy-chips { justify-content: center; }
+.hero-logo-wrap { display: flex; justify-content: center; margin-bottom: 18px; }
+.hero-logo {
+  display: block; width: 112px; height: 112px; border-radius: 28px; object-fit: cover;
+  box-shadow: 0 12px 32px rgba(14, 165, 233, 0.22), 0 0 0 6px rgba(255, 255, 255, 0.9);
+}
+
 /* ---------- Header ---------- */
 .site-header {
   position: sticky; top: 0; z-index: 50;
