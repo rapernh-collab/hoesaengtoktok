@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>회생톡톡 | 개인회생 변제금·탕감률 계산기 (2026·2027 기준 중위소득 60% 반영)</title>
+  <meta name="description" content="회생톡톡 — 월 실수령 소득과 부양가족 수, 무담보 채무·청산가치를 넣으면 36개월·60개월 예상 변제금과 탕감률, 청산가치 충족 여부를 바로 계산합니다. 2026·2027년 기준 중위소득 60%와 서울회생법원 라이프니츠 현재가치(연 5% 복리할인) 적용. 개인정보 입력 없이 브라우저에서만 계산하는 무료 모의 계산기.">
+  <meta name="robots" content="index,follow">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#0b1b33">
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:site_name" content="회생톡톡">
+  <meta property="og:url" content="https://rapernh-collab.github.io/hoesaengtoktok/">
+  <meta property="og:title" content="회생톡톡 · 개인회생 변제금·탕감률 계산기">
+  <meta property="og:description" content="36개월·60개월 예상 변제금과 탕감률, 청산가치 보정 시뮬레이터, 변제율 착시 비교, 준비서류 체크리스트, 2027 회생 참고사항·셀프 신청 안내까지 한 페이지로.">
+  <meta property="og:image" content="https://rapernh-collab.github.io/hoesaengtoktok/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://rapernh-collab.github.io/hoesaengtoktok/og-image.jpg">
+  <link rel="canonical" href="https://rapernh-collab.github.io/hoesaengtoktok/">
+  <meta name="twitter:title" content="회생톡톡 · 개인회생 변제금·탕감률 계산기">
+  <meta name="twitter:description" content="2026·2027 기준 중위소득 60%와 라이프니츠 현재가치로 36개월·60개월 예상 변제금과 탕감률을 계산합니다.">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="logo.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "회생톡톡",
+    "alternateName": "회생톡톡 · 개인회생·채무 현실 계산기",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Web browser",
+    "browserRequirements": "JavaScript",
+    "inLanguage": "ko-KR",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+    "description": "2026·2027년 기준 중위소득 60%와 서울회생법원 라이프니츠 현재가치(연 5% 복리할인) 기준으로 개인회생 예상 변제금, 탕감률, 청산가치 충족 여부를 계산하는 무료 모의 계산기. 2027년 참고사항, 실전 회생 꿀팁, 셀프 신청 안내를 함께 제공합니다.",
+    "featureList": [
+      "36개월·60개월 예상 변제금과 탕감률 비교",
+      "청산가치(재산) 항목별 포함·제외 보정 시뮬레이터",
+      "채무 규모별 변제율 착시 비교 차트",
+      "개인회생 접수 전 준비서류 체크리스트",
+      "회생 꿀팁 · 2027년 참고사항 · 셀프 신청 목록"
+    ]
+  }
+  </script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="회생톡톡 홈으로">
+        <img class="brand-logo" src="logo.png" alt="회생톡톡 로고" width="38" height="38">
+        <span class="brand-text">
+          <strong>회생톡톡</strong>
+          <span>개인회생·채무 현실 계산기</span>
+        </span>
+      </a>
+      <nav class="section-nav" aria-label="페이지 목차">
+        <a href="#calc">1 변제금 계산</a>
+        <a href="#assets">2 청산가치</a>
+        <a href="#illusion">3 변제율 비교</a>
+        <a href="#checklist">4 체크리스트</a>
+        <a href="#tips">5 꿀팁·셀프신청</a>
+        <a href="#shorts">6 쇼츠·영상</a>
+        <a href="#contact">7 문의사항</a>
+        <a href="#guide">계산 기준</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero container" aria-labelledby="hero-title">
+      <p class="hero-eyebrow">회생톡톡 · 개인회생·채무 현실 계산기</p>
+      <h1 id="hero-title">개인회생, <span class="accent">얼마나 갚게 될까?</span></h1>
+      <p class="hero-sub">월 실수령 소득과 부양가족 수, 채무·재산만 넣으면 36개월·60개월 예상 변제금과 탕감률, 청산가치 충족 여부를 바로 계산합니다.</p>
+
+      <div class="notice-badge" role="note">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 4.6a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4ZM13.15 17.6h-2.3v-1.2h.55v-4.7h-.55v-1.2h1.75v5.9h.55v1.2Z"/></svg>
+        <span>본 계산기는 참고용 모의 계산기이며 법률 자문이나 실제 법원 결정 금액이 아닙니다. 정확한 상담은 회생법원·대한법률구조공단(132)·법률 전문가와 상의하세요.</span>
+      </div>
+
+      <ul class="privacy-chips" aria-label="개인정보 안내">
+        <li>개인정보·전화번호 입력 0개</li>
+        <li>서버 전송·저장 없음</li>
+        <li>100% 브라우저 내부 계산</li>
+      </ul>
+    </section>
+
+    <!-- ad-slot: 상단 (히어로 아래) -->
+
+    <!-- ============================ 1. 변제금 계산기 ============================ -->
+    <section class="card section-card container" id="calc" aria-labelledby="calc-title">
+      <div class="section-head">
+        <span class="step-num">1</span>
+        <div>
+          <h2 id="calc-title">예상 변제금 · 탕감률 계산기</h2>
+          <p class="section-desc">36개월(3년)과 60개월(5년)을 나란히 비교하고, 청산가치를 채울 수 있는지 자동 판정합니다.</p>
+        </div>
+      </div>
+
+      <div class="calc-layout">
+        <form class="input-panel" id="calc-form" novalidate autocomplete="off">
+          <div class="field">
+            <span class="field-label" id="year-label">기준 연도</span>
+            <div class="pill-group" role="radiogroup" aria-labelledby="year-label">
+              <label class="pill"><input type="radio" name="year" value="2026"><span>2026년</span></label>
+              <label class="pill"><input type="radio" name="year" value="2027"><span>2027년</span></label>
+            </div>
+            <p class="field-hint" id="year-hint">—</p>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="in-income">월 평균 실수령 소득</label>
+            <div class="money-input">
+              <input id="in-income" class="money" type="text" inputmode="numeric" value="3,000,000" autocomplete="off" aria-describedby="hint-income">
+              <span class="unit">원</span>
+            </div>
+            <div class="chips" data-target="income" aria-label="소득 빠른 입력">
+              <button type="button" class="chip" data-value="2000000">200만</button>
+              <button type="button" class="chip" data-value="3000000">300만</button>
+              <button type="button" class="chip" data-value="4000000">400만</button>
+              <button type="button" class="chip" data-value="5000000">500만</button>
+              <button type="button" class="chip" data-value="6500000">650만</button>
+            </div>
+            <p class="field-hint" id="hint-income">세금·4대보험을 뺀 통장에 들어오는 월 급여 기준입니다.</p>
+          </div>
+
+          <div class="field">
+            <span class="field-label" id="hh-label">부양가족 수 (본인 포함)</span>
+            <div class="pill-group" role="radiogroup" aria-labelledby="hh-label">
+              <label class="pill"><input type="radio" name="household" value="1"><span>1인</span></label>
+              <label class="pill"><input type="radio" name="household" value="2"><span>2인</span></label>
+              <label class="pill"><input type="radio" name="household" value="3"><span>3인</span></label>
+              <label class="pill"><input type="radio" name="household" value="4"><span>4인</span></label>
+              <label class="pill"><input type="radio" name="household" value="5"><span>5인</span></label>
+              <label class="pill"><input type="radio" name="household" value="6"><span>6인</span></label>
+            </div>
+            <p class="field-hint">본인과 실제로 부양하는 가족(배우자·자녀·부모 등)을 합한 수입니다. 실제 인정 범위는 법원이 판단합니다.</p>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="in-debt">무담보 총 채무액</label>
+            <div class="money-input">
+              <input id="in-debt" class="money" type="text" inputmode="numeric" value="150,000,000" autocomplete="off">
+              <span class="unit">원</span>
+            </div>
+            <div class="chips" data-target="debt" aria-label="채무액 빠른 입력">
+              <button type="button" class="chip" data-value="50000000">5,000만</button>
+              <button type="button" class="chip" data-value="100000000">1억</button>
+              <button type="button" class="chip" data-value="150000000">1억 5,000만</button>
+              <button type="button" class="chip" data-value="200000000">2억</button>
+              <button type="button" class="chip" data-value="300000000">3억</button>
+            </div>
+            <p class="field-hint">담보가 설정된 별제권 채무를 제외한 개인회생채권 합계입니다(원금+이자).</p>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="in-extra">추가 생계비 <span class="optional">(월, 선택)</span></label>
+            <div class="money-input">
+              <input id="in-extra" class="money" type="text" inputmode="numeric" value="0" autocomplete="off">
+              <span class="unit">원</span>
+            </div>
+            <div class="chips" data-target="extra" aria-label="추가 생계비 빠른 입력">
+              <button type="button" class="chip" data-value="0">0</button>
+              <button type="button" class="chip" data-value="200000">20만</button>
+              <button type="button" class="chip" data-value="400000">40만</button>
+              <button type="button" class="chip" data-value="600000">60만</button>
+            </div>
+            <p class="field-hint">월세·지속 의료비·미성년 자녀 교육비 등 자료로 소명해 추가로 인정받은 금액입니다(항목별 한도 있음).</p>
+          </div>
+
+          <div class="field" id="liquidation-field">
+            <label class="field-label" for="in-liquidation">총 청산가치 <span class="optional">(재산)</span></label>
+            <div class="money-input">
+              <input id="in-liquidation" class="money" type="text" inputmode="numeric" value="0" autocomplete="off">
+              <span class="unit">원</span>
+            </div>
+            <div class="chips" data-target="liquidation" aria-label="청산가치 빠른 입력">
+              <button type="button" class="chip" data-value="0">0</button>
+              <button type="button" class="chip" data-value="10000000">1,000만</button>
+              <button type="button" class="chip" data-value="30000000">3,000만</button>
+              <button type="button" class="chip" data-value="50000000">5,000만</button>
+              <button type="button" class="chip" data-value="100000000">1억</button>
+            </div>
+            <p class="field-hint">아래 <a href="#assets">2번 청산가치 시뮬레이터</a>의 합계가 자동 반영됩니다. 직접 입력해도 됩니다.</p>
+          </div>
+        </form>
+
+        <div class="result-panel" id="result-panel" aria-live="polite">
+          <div class="verdict verdict--good" id="verdict">
+            <div class="verdict-top">
+              <span class="verdict-badge" id="verdict-badge">계산 중</span>
+              <span class="verdict-sub" id="verdict-sub"></span>
+            </div>
+            <div class="verdict-main" id="verdict-main">—</div>
+            <p class="verdict-why" id="verdict-why">—</p>
+            <p class="verdict-extra" id="verdict-extra"></p>
+          </div>
+
+          <div class="metric-grid">
+            <div class="metric">
+              <span class="metric-label">최저생계비 (중위소득 60%)</span>
+              <strong id="out-living">—</strong>
+              <span class="metric-sub" id="out-living-sub">—</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">월 가용소득</span>
+              <strong id="out-disposable">—</strong>
+              <span class="metric-sub" id="out-disposable-sub">—</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">총 생계비</span>
+              <strong id="out-total-living">—</strong>
+              <span class="metric-sub" id="out-total-living-sub">최저생계비 + 추가 생계비</span>
+            </div>
+          </div>
+
+          <div class="compare-grid">
+            <article class="plan-card" id="plan36" aria-labelledby="plan36-title">
+              <header class="plan-head">
+                <h3 id="plan36-title">36개월 <span>(3년 · 원칙)</span></h3>
+                <span class="plan-tag">원칙 기간</span>
+              </header>
+              <dl class="plan-rows">
+                <div><dt>월 변제금</dt><dd id="p36-monthly">—</dd></div>
+                <div><dt>총 변제금</dt><dd id="p36-total">—</dd></div>
+                <div><dt>예상 탕감률</dt><dd id="p36-rate">—</dd></div>
+                <div><dt>현재가치 (라이프니츠)</dt><dd id="p36-pv">—</dd></div>
+              </dl>
+              <p class="plan-status" id="p36-status">—</p>
+              <p class="plan-why" id="p36-why">—</p>
+            </article>
+
+            <article class="plan-card plan-card--60" id="plan60" aria-labelledby="plan60-title">
+              <header class="plan-head">
+                <h3 id="plan60-title">60개월 <span>(5년 · 연장)</span></h3>
+                <span class="plan-tag">청산가치 부족 시</span>
+              </header>
+              <dl class="plan-rows">
+                <div><dt>월 변제금</dt><dd id="p60-monthly">—</dd></div>
+                <div><dt>총 변제금</dt><dd id="p60-total">—</dd></div>
+                <div><dt>예상 탕감률</dt><dd id="p60-rate">—</dd></div>
+                <div><dt>현재가치 (라이프니츠)</dt><dd id="p60-pv">—</dd></div>
+              </dl>
+              <p class="plan-status" id="p60-status">—</p>
+              <p class="plan-why" id="p60-why">—</p>
+            </article>
+          </div>
+
+          <div class="gap-card" aria-label="36개월 압축과 60개월 연장 비교">
+            <div class="gap-grid">
+              <div class="gap-item">
+                <span class="gap-tag">36개월 압축 시</span>
+                <strong id="gap-need36">—</strong>
+                <span class="gap-sub" id="gap-sub36">—</span>
+              </div>
+              <div class="gap-item">
+                <span class="gap-tag">60개월 연장 시</span>
+                <strong id="gap-need60">—</strong>
+                <span class="gap-sub" id="gap-sub60">—</span>
+              </div>
+            </div>
+            <p class="gap-note" id="gap-note">—</p>
+          </div>
+
+          <p class="footnote" id="min-payment-note">—</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ad-slot: 1번 계산기 아래 -->
+
+    <!-- ============================ 2. 청산가치 시뮬레이터 ============================ -->
+    <section class="card section-card container" id="assets" aria-labelledby="assets-title">
+      <div class="section-head">
+        <span class="step-num">2</span>
+        <div>
+          <h2 id="assets-title">청산가치(재산) 보정 시뮬레이터</h2>
+          <p class="section-desc">항목별 금액을 넣고 <strong>포함 / 제외(소명)</strong>를 바꾸면 위 1번 계산기의 월 변제금·기간(36 vs 60개월)·총 변제금이 바로 바뀝니다.</p>
+        </div>
+      </div>
+
+      <div class="asset-list" id="asset-list">
+        <!-- 2-1 예금·현금 -->
+        <div class="asset-item" data-asset-item="cash">
+          <div class="asset-head">
+            <div class="asset-name">
+              <label for="asset-cash-amount">예금 · 현금</label>
+              <p class="asset-note">신청 시점 잔액 기준. 생계비계좌·압류금지 금액 등은 별도 검토가 필요합니다.</p>
+            </div>
+            <button type="button" class="switch" role="switch" aria-checked="true" data-asset="cash" aria-label="예금·현금 청산가치 포함 여부">
+              <span class="switch-on">포함</span><span class="switch-off">제외(소명)</span><i aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="asset-inputs">
+            <div class="asset-input-group">
+              <label class="mini-label" for="asset-cash-amount">잔액</label>
+              <div class="money-input"><input id="asset-cash-amount" class="money" type="text" inputmode="numeric" value="0" data-asset="cash" data-key="amount"><span class="unit">원</span></div>
+            </div>
+          </div>
+          <p class="asset-reflected">반영액 <strong id="reflected-cash">0원</strong></p>
+        </div>
+
+        <!-- 2-2 보증금 -->
+        <div class="asset-item" data-asset-item="deposit">
+          <div class="asset-head">
+            <div class="asset-name">
+              <label for="asset-deposit-amount">전 · 월세 보증금</label>
+              <p class="asset-note">소액임차인 최우선변제(지역·보증금별 기준)에 해당하면 우선변제액을 먼저 빼고 남은 금액만 청산가치에 들어갑니다. 전세자금대출이 있으면 그 대출금도 공제될 수 있습니다.</p>
+            </div>
+            <button type="button" class="switch" role="switch" aria-checked="true" data-asset="deposit" aria-label="전·월세 보증금 청산가치 포함 여부">
+              <span class="switch-on">포함</span><span class="switch-off">제외(소명)</span><i aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="asset-inputs">
+            <div class="asset-input-group">
+              <label class="mini-label" for="asset-deposit-amount">보증금</label>
+              <div class="money-input"><input id="asset-deposit-amount" class="money" type="text" inputmode="numeric" value="0" data-asset="deposit" data-key="amount"><span class="unit">원</span></div>
+            </div>
+            <div class="asset-input-group">
+              <label class="mini-label" for="asset-deposit-relief">공제액 (최우선변제·전세대출)</label>
+              <div class="money-input"><input id="asset-deposit-relief" class="money" type="text" inputmode="numeric" value="0" data-asset="deposit" data-key="relief"><span class="unit">원</span></div>
+            </div>
+          </div>
+          <p class="asset-reflected">반영액 <strong id="reflected-deposit">0원</strong></p>
+        </div>
+
+        <!-- 2-3 퇴직금·IRP -->
+        <div class="asset-item" data-asset-item="pension">
+          <div class="asset-head">
+            <div class="asset-name">
+              <label for="asset-pension-amount">퇴직금 · IRP</label>
+              <p class="asset-note">IRP·퇴직연금은 유지하면 압류금지 재산(근로자퇴직급여 보장법 제7조, 대법원 2013다71180)으로 0원 소명이 가능하고, 해지해 일반 계좌로 받으면 청산가치에 포함될 수 있습니다.</p>
+            </div>
+            <button type="button" class="switch" role="switch" aria-checked="true" data-asset="pension" aria-label="퇴직금·IRP 청산가치 포함 여부">
+              <span class="switch-on">포함</span><span class="switch-off">제외(소명)</span><i aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="asset-inputs">
+            <div class="asset-input-group">
+              <label class="mini-label" for="asset-pension-amount">잔액</label>
+              <div class="money-input"><input id="asset-pension-amount" class="money" type="text" inputmode="numeric" value="0" data-asset="pension" data-key="amount"><span class="unit">원</span></div>
+            </div>
+          </div>
+          <p class="asset-reflected">반영액 <strong id="reflected-pension">0원</strong></p>
+        </div>
+
+        <!-- 2-4 차량 -->
+        <div class="asset-item" data-asset-item="car">
+          <div class="asset-head">
+            <div class="asset-name">
+              <label for="asset-car-value">차량</label>
+              <p class="asset-note">담보권(별제권)이 있는 차량은 시세에서 담보채무를 뺀 차액만 청산가치에 들어갑니다. 담보채무가 시세보다 크면 0원입니다.</p>
+            </div>
+            <button type="button" class="switch" role="switch" aria-checked="true" data-asset="car" aria-label="차량 청산가치 포함 여부">
+              <span class="switch-on">포함</span><span class="switch-off">제외(소명)</span><i aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="asset-inputs">
+            <div class="asset-input-group">
+              <label class="mini-label" for="asset-car-value">시세</label>
+              <div class="money-input"><input id="asset-car-value" class="money" type="text" inputmode="numeric" value="0" data-asset="car" data-key="value"><span class="unit">원</span></div>
+            </div>
+            <div class="asset-input-group">
+              <label class="mini-label" for="asset-car-loan">담보채무 (별제권)</label>
+              <div class="money-input"><input id="asset-car-loan" class="money" type="text" inputmode="numeric" value="0" data-asset="car" data-key="loan"><span class="unit">원</span></div>
+            </div>
+          </div>
+          <p class="asset-reflected">반영액 <strong id="reflected-car">0원</strong></p>
+        </div>
+
+        <!-- 2-5 기타 재산 -->
+        <div class="asset-item" data-asset-item="other">
+          <div class="asset-head">
+            <div class="asset-name">
+              <label for="asset-other-amount">기타 재산</label>
+              <p class="asset-note">대여금(회수 가능성), 보험 해약환급금, 주식·코인 잔고, 이사비·병원비처럼 이미 쓴 돈의 소명 등 법원이 청산가치와 별도로 검토하는 항목입니다.</p>
+            </div>
+            <button type="button" class="switch" role="switch" aria-checked="true" data-asset="other" aria-label="기타 재산 청산가치 포함 여부">
+              <span class="switch-on">포함</span><span class="switch-off">제외(소명)</span><i aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="asset-inputs">
+            <div class="asset-input-group">
+              <label class="mini-label" for="asset-other-amount">금액</label>
+              <div class="money-input"><input id="asset-other-amount" class="money" type="text" inputmode="numeric" value="0" data-asset="other" data-key="amount"><span class="unit">원</span></div>
+            </div>
+          </div>
+          <p class="asset-reflected">반영액 <strong id="reflected-other">0원</strong></p>
+        </div>
+      </div>
+
+      <div class="sim-summary" aria-live="polite">
+        <div class="sim-total">
+          <span class="sim-label">청산가치 합계 (포함 항목 반영)</span>
+          <strong id="sim-total">0원</strong>
+          <span class="sim-sub" id="sim-total-sub">—</span>
+        </div>
+        <div class="sim-linked">
+          <span class="sim-label">1번 계산기 반영 결과</span>
+          <strong id="sim-linked-main">—</strong>
+          <span class="sim-sub" id="sim-linked-sub">—</span>
+          <span class="sim-delta" id="sim-delta" hidden></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ 3. 변제율 착시 비교 ============================ -->
+    <section class="card section-card container" id="illusion" aria-labelledby="illusion-title">
+      <div class="section-head">
+        <span class="step-num">3</span>
+        <div>
+          <h2 id="illusion-title">변제율 착시 비교</h2>
+          <p class="section-desc">“똑같이 월 변제금을 내도 빚(분모) 크기에 따라 변제율이 왜 다르게 보일까?”</p>
+        </div>
+      </div>
+
+      <p class="chart-lead">매달 <strong id="chart-monthly">—</strong>씩 36개월(<strong id="chart-total">—</strong>) 낸다고 가정할 때, 빚 크기별 변제율입니다.</p>
+
+      <div class="chart-scale" aria-hidden="true">
+        <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+      </div>
+      <div class="chart" id="chart" role="img" aria-label="채무 규모별 변제율 막대그래프"></div>
+
+      <div class="chart-insight" id="chart-insight">
+        <strong>변제율(%) = 총 변제금 ÷ 총 채무액.</strong> 같은 금액을 갚아도 빚이 2배가 되면 변제율은 절반으로 보입니다. 변제율이 낮게 보이는 건 더 많이 탕감받아서가 아니라 빚(분모)이 크기 때문일 수 있습니다.
+      </div>
+      <p class="field-hint">위 1번 계산기의 <strong>월 가용소득 × 36개월</strong> 값을 그대로 씁니다. 채권자 이의가 있는 경우의 최저변제액(채무자회생법 제614조 제2항 제3호)은 별도 하한입니다.</p>
+    </section>
+
+    <!-- ad-slot: 3번 변제율 비교 아래 -->
+
+    <!-- ============================ 4. 체크리스트 ============================ -->
+    <section class="card section-card container" id="checklist" aria-labelledby="checklist-title">
+      <div class="section-head">
+        <span class="step-num">4</span>
+        <div>
+          <h2 id="checklist-title">개인회생 접수 전 체크리스트</h2>
+          <p class="section-desc">4개 그룹의 준비 서류를 체크해 보세요. 체크 상태는 이 기기의 브라우저(localStorage)에만 자동 저장됩니다.</p>
+        </div>
+      </div>
+
+      <div class="check-top">
+        <div class="progress-wrap">
+          <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="check-progress" aria-label="준비 서류 진행률"><div class="progress-fill" id="check-progress-fill"></div></div>
+          <span class="progress-text" id="check-progress-text">0 / 0 완료 (0%)</span>
+        </div>
+        <div class="check-actions">
+          <button type="button" class="btn" id="check-reset">초기화</button>
+          <button type="button" class="btn btn--primary" id="check-print">인쇄하기</button>
+        </div>
+      </div>
+
+      <div class="check-groups" id="checklist-groups"></div>
+      <noscript><p class="field-hint">체크리스트를 보려면 브라우저에서 JavaScript를 허용해 주세요.</p></noscript>
+    </section>
+
+    <!-- ============================ 5. 회생 꿀팁 · 2027년 참고사항 · 셀프 신청 ============================ -->
+    <section class="card section-card container" id="tips" aria-labelledby="tips-title">
+      <div class="section-head">
+        <span class="step-num">5</span>
+        <div>
+          <h2 id="tips-title">회생 꿀팁 · 2027년 참고사항 · 셀프 신청</h2>
+          <p class="section-desc">공식 자료·법령을 확인해 정리한 목록입니다. 카테고리를 고르고 카드를 누르면 자세한 설명이 펼쳐집니다.</p>
+        </div>
+      </div>
+
+      <div class="tip-filter" role="group" aria-label="목록 카테고리 필터">
+        <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">전체 <span class="filter-count" data-count="all">0</span></button>
+        <button type="button" class="filter-btn" data-filter="y2027" aria-pressed="false">2027년 참고사항 <span class="filter-count" data-count="y2027">0</span></button>
+        <button type="button" class="filter-btn" data-filter="tip" aria-pressed="false">실전 회생 꿀팁 <span class="filter-count" data-count="tip">0</span></button>
+        <button type="button" class="filter-btn" data-filter="self" aria-pressed="false">셀프 신청 <span class="filter-count" data-count="self">0</span></button>
+      </div>
+
+      <p class="tip-note">※ 아래 목록은 일반적인 참고 정보이며 개별 사건의 법률 자문이 아닙니다. 적용 기준·금액은 관할 법원 공지와 법령 원문을 확인하세요.</p>
+
+      <div class="tip-list" id="tip-list"></div>
+      <noscript><p class="field-hint">목록을 보려면 브라우저에서 JavaScript를 허용해 주세요.</p></noscript>
+    </section>
+
+    <!-- ad-slot: 5번 목록 아래 -->
+
+    <!-- ============================ 6. 회생톡톡 쇼츠 · 영상 가이드 ============================ -->
+    <section class="card section-card container" id="shorts" aria-labelledby="shorts-title">
+      <div class="section-head">
+        <span class="step-num">6</span>
+        <div>
+          <h2 id="shorts-title">회생톡톡 쇼츠 · 영상 가이드</h2>
+          <p class="section-desc">40초 안에 핵심만 짚어 주는 회생톡톡 유튜브 쇼츠입니다. 영상이 올라오면 이곳에서 바로 재생됩니다.</p>
+        </div>
+      </div>
+
+      <p class="shorts-status" id="shorts-status"></p>
+      <div class="shorts-grid" id="shorts-grid"></div>
+      <p class="field-hint">영상은 회생톡톡 유튜브 채널에 올라온 순서대로 이 목록에 표시되며, 카드를 누르면 이 페이지에서 바로 재생됩니다.</p>
+
+      <!-- 유튜브 영상 모달 (YOUTUBE_VIDEOS에 영상이 추가되면 사용) -->
+      <dialog class="video-modal" id="video-modal" aria-labelledby="video-modal-title">
+        <div class="video-modal-head">
+          <strong id="video-modal-title">회생톡톡 쇼츠</strong>
+          <button type="button" class="modal-close" id="video-modal-close" aria-label="영상 닫기">✕</button>
+        </div>
+        <div class="video-frame" id="video-frame"></div>
+        <p class="video-modal-note">영상이 재생되지 않으면 <a id="video-modal-link" href="#" target="_blank" rel="noopener noreferrer">유튜브에서 보기</a></p>
+      </dialog>
+    </section>
+
+    <!-- ad-slot: 6번 쇼츠 아래 -->
+
+    <!-- ============================ 7. 문의사항 (FAQ & 문의하기) ============================ -->
+    <section class="card section-card container" id="contact" aria-labelledby="contact-title">
+      <div class="section-head">
+        <span class="step-num">7</span>
+        <div>
+          <h2 id="contact-title">문의사항 (FAQ &amp; 문의하기)</h2>
+          <p class="section-desc">자주 묻는 질문을 먼저 확인해 보시고, 오류·정보 수정·콘텐츠 제안·광고 문의는 아래 양식에 적어 주시면 유튜브로 보내기 쉽게 정리해 드립니다.</p>
+        </div>
+      </div>
+
+      <div class="contact-layout">
+        <div class="faq-col">
+          <h3 class="sub-title">자주 묻는 질문</h3>
+          <div class="faq-list">
+            <article class="faq-item">
+              <button type="button" class="faq-toggle accordion-toggle" aria-expanded="false" aria-controls="faq-1" id="faq-1-btn">
+                <span class="faq-q">Q. 입력한 소득·채무 정보는 어디에 저장되나요?</span>
+                <span class="chevron" aria-hidden="true"></span>
+              </button>
+              <div class="faq-a" id="faq-1" role="region" aria-labelledby="faq-1-btn" hidden>
+                <p>아니요, 어디에도 저장되지 않습니다. 1~3번 계산기의 소득·채무·재산 입력값은 이 브라우저의 메모리에서만 계산되며 서버로 전송하거나 저장하지 않습니다. 페이지를 닫으면 사라집니다. 4번 체크리스트의 체크 표시만 이 기기의 브라우저(localStorage)에 남습니다.</p>
+              </div>
+            </article>
+
+            <article class="faq-item">
+              <button type="button" class="faq-toggle accordion-toggle" aria-expanded="false" aria-controls="faq-2" id="faq-2-btn">
+                <span class="faq-q">Q. 여기서 계산한 금액 그대로 법원 결정이 나오나요?</span>
+                <span class="chevron" aria-hidden="true"></span>
+              </button>
+              <div class="faq-a" id="faq-2" role="region" aria-labelledby="faq-2-btn" hidden>
+                <p>아니요. 회생톡톡은 참고용 모의 계산기이며 법률 자문이나 실제 법원 결정 금액이 아닙니다. 실제 변제금·변제기간은 관할 법원의 실무 기준, 부양가족·추가 생계비 인정 여부, 청산가치 평가, 보정 결과, 채권자 이의 등에 따라 달라집니다. 정확한 상담은 회생법원·대한법률구조공단(132)·법률 전문가와 상의하세요.</p>
+              </div>
+            </article>
+
+            <article class="faq-item">
+              <button type="button" class="faq-toggle accordion-toggle" aria-expanded="false" aria-controls="faq-3" id="faq-3-btn">
+                <span class="faq-q">Q. 2027년 기준 생계비는 확정된 금액인가요?</span>
+                <span class="chevron" aria-hidden="true"></span>
+              </button>
+              <div class="faq-a" id="faq-3" role="region" aria-labelledby="faq-3-btn" hidden>
+                <p>네. 2027년 기준 중위소득은 보건복지부고시 제2026-157호(2026-07-29, 2027-01-01 시행)로 확정·공표됐습니다. 60% 금액은 이 고시 금액에 0.6을 곱해 원 단위로 반올림한 값으로, 1인 1,641,625원 · 2인 2,688,387원 · 3인 3,430,855원 · 4인 4,157,931원 · 5인 4,837,811원 · 6인 5,477,521원입니다(2026년 대비 6.7% 인상). 다만 추가 생계비(주거비·교육비·의료비) 한도는 법원 생계비 검토 위원회가 따로 정하므로, 신청 전에 관할 법원 공지를 확인하세요.</p>
+              </div>
+            </article>
+
+            <article class="faq-item">
+              <button type="button" class="faq-toggle accordion-toggle" aria-expanded="false" aria-controls="faq-4" id="faq-4-btn">
+                <span class="faq-q">Q. 개인회생 사건 상담이나 법무사·변호사 소개도 해 주나요?</span>
+                <span class="chevron" aria-hidden="true"></span>
+              </button>
+              <div class="faq-a" id="faq-4" role="region" aria-labelledby="faq-4-btn" hidden>
+                <p>아니요. 회생톡톡은 변호사법을 준수하기 위해 개별 법률 상담이나 변호사·법무사 소개·알선을 하지 않습니다. 무료 상담은 대한법률구조공단(132), 서울금융복지상담센터(1644-0120), 신용회복위원회(1375) 등을 이용해 보세요.</p>
+              </div>
+            </article>
+
+            <article class="faq-item">
+              <button type="button" class="faq-toggle accordion-toggle" aria-expanded="false" aria-controls="faq-5" id="faq-5-btn">
+                <span class="faq-q">Q. 정보 오류 제보나 정액 배너 광고 문의는 어떻게 하나요?</span>
+                <span class="chevron" aria-hidden="true"></span>
+              </button>
+              <div class="faq-a" id="faq-5" role="region" aria-labelledby="faq-5-btn" hidden>
+                <p>아래 문의 폼에서 ‘오류 제보’, ‘정보 수정’, ‘콘텐츠 제안’, ‘정액 배너 광고 문의’ 중 하나를 골라 적어 주세요. ‘문의 내용 정리하기’를 누르면 보내기 좋게 정리되고 복사할 수 있습니다. 그 내용을 회생톡톡 유튜브 채널(@hoesaengtoktok)의 댓글이나 커뮤니티 탭에 남겨 주세요. (사이트에서 문의를 직접 접수하는 기능과 이메일 안내는 준비 중입니다.)</p>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="inquiry-col">
+          <h3 class="sub-title">문의하기</h3>
+          <div class="inquiry-rule" role="note">
+            <strong>꼭 확인해 주세요</strong>
+            <p>본 문의창은 사이트 오류·정보 수정·광고 제휴 전용이며, 개별 법률 상담이나 변호사·법무사 알선은 진행하지 않습니다.</p>
+            <p>지금은 사이트에서 문의를 직접 접수하지 않습니다. 아래에 적은 내용을 복사해 유튜브 채널(@hoesaengtoktok) 댓글이나 커뮤니티 탭으로 보내 주세요.</p>
+          </div>
+
+          <form id="inquiry-form" class="inquiry-form" name="hoesaengtoktok-inquiry" novalidate>
+            <p class="hp-field" hidden aria-hidden="true">
+              <label for="bot-field">이 칸은 비워 두세요 (스팸 방지용)</label>
+              <input id="bot-field" name="bot-field" tabindex="-1" autocomplete="off">
+            </p>
+
+            <div class="field">
+              <label class="field-label" for="inquiry-type">문의 유형 <span class="req">필수</span></label>
+              <div class="select-wrap">
+                <select id="inquiry-type" name="inquiry_type" required>
+                  <option value="" selected disabled>선택해 주세요</option>
+                  <option value="오류 제보">오류 제보</option>
+                  <option value="정보 수정">정보 수정</option>
+                  <option value="콘텐츠 제안">콘텐츠 제안</option>
+                  <option value="정액 배너 광고 문의">정액 배너 광고 문의</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="inquiry-title">제목 <span class="req">필수</span></label>
+              <input id="inquiry-title" name="title" type="text" maxlength="100" required placeholder="예: 2027년 2인 가구 생계비 금액 확인 요청">
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="inquiry-body">내용 <span class="req">필수</span></label>
+              <textarea id="inquiry-body" name="message" rows="5" maxlength="2000" required placeholder="문의하실 내용을 적어 주세요. 오류 제보라면 어떤 화면·숫자인지 함께 적어 주시면 도움이 됩니다."></textarea>
+              <p class="field-hint">개별 사건의 상담 내용(실명·주민번호·계좌번호 등)은 적지 마세요.</p>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label" for="inquiry-email">회신 이메일 <span class="optional">(선택)</span></label>
+                <input id="inquiry-email" name="email" type="email" maxlength="120" placeholder="example@email.com" autocomplete="email">
+              </div>
+              <div class="field">
+                <label class="field-label" for="inquiry-phone">전화번호 <span class="optional">(선택)</span></label>
+                <input id="inquiry-phone" name="phone" type="tel" maxlength="20" placeholder="회신이 필요할 때만 입력" autocomplete="tel">
+              </div>
+            </div>
+
+            <label class="consent">
+              <input type="checkbox" id="inquiry-consent" name="consent" value="동의">
+              <span>회신을 위해 입력한 이메일·전화번호는 답변 목적으로만 사용되고, 답변이 끝나면 파기하는 데 동의합니다. <em>(회신 정보를 입력한 경우 체크)</em></span>
+            </label>
+
+            <div class="form-message" id="inquiry-error" role="alert" hidden></div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn--primary btn--lg">문의 내용 정리하기</button>
+              <button type="reset" class="btn btn--lg" id="inquiry-reset">다시 쓰기</button>
+            </div>
+          </form>
+
+          <div class="inquiry-result" id="inquiry-result" tabindex="-1" aria-live="polite" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ 계산 기준 · 출처 ============================ -->
+    <section class="card section-card container" id="guide" aria-labelledby="guide-title">
+      <div class="section-head">
+        <span class="step-num guide-num">i</span>
+        <div>
+          <h2 id="guide-title">계산 기준 · 적용 공식 · 출처</h2>
+          <p class="section-desc">이 계산기가 어떤 숫자와 공식을 쓰는지 투명하게 공개합니다.</p>
+        </div>
+      </div>
+
+      <div class="guide-grid">
+        <div class="guide-block guide-block--wide">
+          <h3>1. 기준 중위소득 60% (개인회생 기본 생계비)</h3>
+          <p>「개인회생사건 처리지침」 제7조 제2항은 생계비를 개인회생절차개시신청 당시의 기준 중위소득에 100분의 60을 곱한 금액으로 정하는 것을 원칙으로 합니다. 60% 금액은 기준 중위소득 × 0.6을 원 단위에서 반올림한 값입니다.</p>
+          <p class="field-hint table-hint">표를 좌우로 밀면 2027년 금액까지 볼 수 있습니다.</p>
+          <div class="table-scroll">
+            <table class="living-table">
+              <thead>
+                <tr>
+                  <th scope="col">가구원 수</th>
+                  <th scope="col">2026년 중위소득</th>
+                  <th scope="col">2026년 60%</th>
+                  <th scope="col">2027년 중위소득</th>
+                  <th scope="col">2027년 60%</th>
+                </tr>
+              </thead>
+              <tbody id="living-table-body"></tbody>
+            </table>
+          </div>
+          <ul class="source-list">
+            <li>2026년: 보건복지부고시 제2025-135호(2025-08-01, 2026-01-01 시행) — <a href="https://www.mohw.go.kr/board.es?act=view&bid=0026&list_no=1487112&mid=a10409020000" target="_blank" rel="noopener noreferrer">보건복지부 고시 원문</a></li>
+            <li>2027년: 보건복지부고시 제2026-157호(2026-07-29, 2027-01-01 시행) — <a href="https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000283464&chrClsCd=010201" target="_blank" rel="noopener noreferrer">국가법령정보센터</a></li>
+            <li>연도별 기준 중위소득 표 — <a href="https://mohw.go.kr/menu.es?mid=a10708010900" target="_blank" rel="noopener noreferrer">보건복지부</a> · 60% 금액 예시(2026년) — <a href="https://resu.klac.or.kr/intro/notice_view.jsp?brdNum=2026010800000003" target="_blank" rel="noopener noreferrer">대한법률구조공단 개인회생파산종합지원센터</a></li>
+          </ul>
+        </div>
+
+        <div class="guide-block">
+          <h3>2. 라이프니츠 현재가치 (연 5% 복리할인)</h3>
+          <p>청산가치 보장 원칙(채무자회생법 제614조 제1항 제4호)은 장래에 나눠 받는 변제금을 인가결정일 기준 현재가치로 환산해 청산가치와 비교합니다. 실무상 민법상 법정이율 연 5%를 <strong>월 복리</strong>로 할인하는 라이프니츠식으로 계산합니다(단리가 아님).</p>
+          <div class="formula" role="math" aria-label="현재가치 = 월 변제금 × k가 1부터 n까지의 1 나누기 1 더하기 0.05 나누기 12의 k제곱의 합">
+            현재가치 = 월 변제금 × Σ<sub>k=1..n</sub> 1 / (1 + 0.05 / 12)<sup>k</sup>
+          </div>
+          <ul class="factor-list">
+            <li>36개월 계수 <strong id="factor-36">33.3657</strong> (직무편람 표: 33.3657)</li>
+            <li>48개월 계수 <strong id="factor-48">43.4230</strong> (직무편람 표: 43.4229)</li>
+            <li>60개월 계수 <strong id="factor-60">52.9907</strong> (직무편람 표: 52.9907)</li>
+          </ul>
+          <p class="guide-note">서울회생법원 회생위원 직무편람 제5판의 36회·48회·60회 라이프니츠 수치와 일치함을 확인했습니다. 인가일 무렵까지 미리 납부·적립된 3개월분을 할인 없이 더하는 실무 관행(예: 33개월 계수 30.7719 + 3 = 33.7719)은 이 계산기에 반영하지 않았습니다. 적용 기간·할인율은 관할 법원 실무에 따라 달라질 수 있습니다.</p>
+          <ul class="source-list">
+            <li><a href="https://ebook.kabl.kr/magazine/ebooks/201811/71/" target="_blank" rel="noopener noreferrer">2018 법무사 11월호 — 라이프니츠 수치표</a> · 서울회생법원 회생위원 직무편람 제5판 계수</li>
+            <li><a href="https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1024710773" target="_blank" rel="noopener noreferrer">채무자회생법 제614조(변제계획의 인부)</a></li>
+          </ul>
+        </div>
+
+        <div class="guide-block">
+          <h3>3. 자동 판정 규칙</h3>
+          <ul class="rule-list">
+            <li><strong>최저생계비</strong> = 기준 연도·가구원 수의 기준 중위소득 60%</li>
+            <li><strong>총 생계비</strong> = 최저생계비 + 추가 생계비 · <strong>월 가용소득</strong> = max(0, 월 실수령 소득 − 총 생계비)</li>
+            <li><strong>36개월 / 60개월 총 변제금</strong> = min(월 가용소득 × 개월 수, 무담보 채무액)</li>
+            <li><strong>예상 탕감률</strong> = 1 − 총 변제금 ÷ 무담보 채무액</li>
+            <li><strong>36개월 가능</strong>: 36개월 현재가치 ≥ 청산가치 · <strong>60개월 연장 필요</strong>: 36개월 현재가치 &lt; 청산가치 ≤ 60개월 현재가치 · <strong>60개월로도 미달</strong>: 청산가치 &gt; 60개월 현재가치</li>
+            <li><strong>36개월 압축 시 월액</strong> = ⌈청산가치 ÷ 36개월 계수⌉ · <strong>60개월 연장 시 최소 월액</strong> = ⌈청산가치 ÷ 60개월 계수⌉</li>
+            <li><strong>최저변제액</strong>(채권자·회생위원이 이의를 제기할 때, 제614조 제2항 제3호): 채무 &lt; 5,000만 원이면 5%, 5,000만 원 이상이면 3% + 100만 원, 상한 3,000만 원 (현재가치 기준)</li>
+          </ul>
+        </div>
+
+        <div class="guide-block guide-block--wide">
+          <h3>4. 반영하지 않은 것 · 한계</h3>
+          <ul class="rule-list">
+            <li>부양가족 인정 범위, 추가 생계비 항목별 한도(법원 생계비 검토 위원회 의결), 기타생계비는 사건별 판단입니다.</li>
+            <li>별제권(담보권) 채무·담보재산의 환가비용, 면제재산 결정, 회생위원 보수·절차비용은 반영하지 않았습니다.</li>
+            <li>최근 대출·재산 처분의 소명 결과, 성실성·불성실 소비 여부, 조건부 인가 등은 반영하지 않았습니다.</li>
+            <li>청산가치 평가 시점·할인율·계수는 관할 법원과 시기에 따라 다를 수 있습니다. 결과는 참고용이며 실제 법원 결정을 대체하지 않습니다.</li>
+          </ul>
+          <ul class="source-list">
+            <li><a href="https://www.law.go.kr/법령/채무자회생및파산에관한법률" target="_blank" rel="noopener noreferrer">채무자 회생 및 파산에 관한 법률</a> (제579조·제611조·제614조·제624조)</li>
+            <li><a href="https://www.law.go.kr/법령/민사소송등인지법" target="_blank" rel="noopener noreferrer">민사소송 등 인지법</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-notice" role="note">
+        <strong>안내</strong> — 본 계산기는 참고용 모의 계산기이며 법률 자문이나 실제 법원 결정 금액이 아닙니다. 정확한 상담은 회생법원·대한법률구조공단(132)·법률 전문가와 상의하세요.
+      </div>
+      <div class="footer-grid">
+        <div>
+          <p class="footer-brand">회생톡톡 <span>· 개인회생·채무 현실 계산기</span></p>
+          <p class="footer-text">입력한 소득·채무·재산 정보는 서버로 전송되거나 저장되지 않습니다. 모든 계산은 이 브라우저 안에서만 이뤄지며, 4번 체크리스트의 체크 상태만 이 기기의 브라우저(localStorage)에 저장됩니다.</p>
+        </div>
+        <div>
+          <p class="footer-title">주요 공식 출처</p>
+          <ul class="footer-links">
+            <li><a href="https://mohw.go.kr/menu.es?mid=a10708010900" target="_blank" rel="noopener noreferrer">보건복지부 — 기준 중위소득</a></li>
+            <li><a href="https://www.law.go.kr/법령/채무자회생및파산에관한법률" target="_blank" rel="noopener noreferrer">국가법령정보센터 — 채무자회생법</a></li>
+            <li><a href="https://ecfs.scourt.go.kr/" target="_blank" rel="noopener noreferrer">대한민국 법원 전자소송포털</a></li>
+            <li><a href="https://slb.scourt.go.kr/" target="_blank" rel="noopener noreferrer">서울회생법원</a></li>
+            <li><a href="https://www.klac.or.kr/" target="_blank" rel="noopener noreferrer">대한법률구조공단 (132)</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="footer-copy">© 2026 회생톡톡 · 개인회생·채무 현실 계산기. 참고용 정보 제공 도구입니다.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
